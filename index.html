@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Picture Dictionary &amp; Survival Vocabulary — Beginning ELL Practice Suite</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito (Kids K-4) and Inter (Older 5+) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FAF8F5;
+      --ink-slate: #1E293B;
+    }
+    body {
+      background-color: var(--bg-cream);
+      color: var(--ink-slate);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body.level-kids {
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    }
+    .tile-pop {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+    .tile-pop:active {
+      transform: scale(0.96);
+    }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-card {
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-200">
+
+  <!-- Lightweight Inline Toast Notification Banner -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-slate-900 text-white px-4 py-3 text-sm font-medium shadow-xl transition-opacity"></div>
+
+  <!-- Sticky Top Navigation Header -->
+  <header class="no-print sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- App Title & Hub Home Link -->
+      <div class="flex items-center gap-3">
+        <a href="https://larryferlazzo-cmyk.github.io/" title="Back to ELL Suite Hub" class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm text-lg">🏠</a>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🖼️</span>
+            <h1 id="app-title" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Picture Dictionary &amp; Survival Vocabulary</h1>
+          </div>
+          <p id="app-subtitle" class="text-xs text-slate-500">Tap, listen, find, and spell essential everyday words</p>
+        </div>
+      </div>
+
+      <!-- Universal Controls Bar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Age Level Toggle (?level=kids vs ?level=older) -->
+        <div class="inline-flex rounded-2xl bg-white p-1 border border-slate-200 shadow-sm" role="group" aria-label="Age Level">
+          <button id="btn-level-kids" onclick="setLevel('kids')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">🧸 Kids (K–4)</button>
+          <button id="btn-level-older" onclick="setLevel('older')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">🎒 Older (5+)</button>
+        </div>
+
+        <!-- 11 Home Languages + English Only Selector -->
+        <div class="relative">
+          <label for="lang-select" class="sr-only">Home Language</label>
+          <select id="lang-select" onchange="setLanguage(this.value)" class="rounded-2xl bg-white border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="en">🌐 English Only</option>
+            <option value="es">🌐 Español (Spanish)</option>
+            <option value="ar">🌐 العربية (Arabic)</option>
+            <option value="zh">🌐 中文 (Mandarin)</option>
+            <option value="uk">🌐 Українська (Ukrainian)</option>
+            <option value="vi">🌐 Tiếng Việt (Vietnamese)</option>
+            <option value="prs">🌐 دری (Dari)</option>
+            <option value="ps">🌐 پښتو (Pashto)</option>
+            <option value="fr">🌐 Français (French)</option>
+            <option value="pt">🌐 Português (Portuguese)</option>
+            <option value="tl">🌐 Tagalog</option>
+            <option value="ko">🌐 한국어 (Korean)</option>
+          </select>
+        </div>
+
+        <!-- Dual-Speed Web Speech Audio Toggle -->
+        <div class="inline-flex rounded-2xl bg-white p-1 border border-slate-200 shadow-sm" role="group" aria-label="Speech Speed">
+          <button id="btn-speed-slow" onclick="setSpeed(0.75)" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition" title="Slow & Clear (0.75x)">🐢 0.75x</button>
+          <button id="btn-speed-normal" onclick="setSpeed(1.0)" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition" title="Normal Speed (1.0x)">🐇 1.0x</button>
+        </div>
+
+        <!-- Star Progress Counter -->
+        <div class="inline-flex items-center gap-1.5 rounded-2xl bg-amber-100 border border-amber-300 px-3 py-1.5 text-xs font-extrabold text-amber-900 shadow-sm">
+          <span>⭐</span>
+          <span id="star-count">0</span>
+        </div>
+
+        <!-- Printable Report Button -->
+        <button onclick="openReportModal()" class="inline-flex items-center gap-1.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 shadow-sm">
+          <span>🖨️</span>
+          <span class="hidden sm:inline">Report</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Interactive Workspace -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+
+    <!-- Teacher Custom Class Set Banner (visible when ?c=... URL param is active) -->
+    <div id="custom-banner" class="no-print hidden mb-5 rounded-3xl bg-indigo-50 border border-indigo-200 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">👩‍🏫</span>
+        <div>
+          <p class="text-sm font-extrabold text-indigo-950" id="custom-banner-title">Teacher Custom Word Set Active</p>
+          <p class="text-xs text-indigo-700">Practicing custom survival vocabulary assigned by your teacher.</p>
+        </div>
+      </div>
+      <button onclick="clearCustomMode()" class="rounded-xl bg-white border border-indigo-200 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100">Exit Custom Set</button>
+    </div>
+
+    <!-- Step 1: 10 Thematic Survival Categories -->
+    <section class="no-print mb-6">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">1. Choose a Survival Category (10 Topics)</h2>
+        <span id="category-mastery-badge" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">0 / 8 Mastered</span>
+      </div>
+      <div id="category-tabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+    </section>
+
+    <!-- Step 2: 4-Mode Practice Loop Switcher -->
+    <section class="no-print mb-6">
+      <div class="bg-white rounded-3xl p-2 border border-slate-200/90 shadow-sm grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button id="mode-btn-explore" onclick="setMode('explore')" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 py-3 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition">
+          <span class="text-lg">👀</span>
+          <span>1. Explore &amp; Listen</span>
+        </button>
+        <button id="mode-btn-quiz" onclick="setMode('quiz')" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 py-3 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition">
+          <span class="text-lg">🎧</span>
+          <span>2. Listen &amp; Find</span>
+        </button>
+        <button id="mode-btn-spell" onclick="setMode('spell')" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 py-3 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition">
+          <span class="text-lg">🎙️</span>
+          <span>3. Say &amp; Spell</span>
+        </button>
+        <button id="mode-btn-assess" onclick="setMode('assess')" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 py-3 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition">
+          <span class="text-lg">📝</span>
+          <span>4. Quiz &amp; Sentences</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- MODE 1: EXPLORE & LISTEN -->
+    <section id="view-explore" class="space-y-4">
+      <div id="explore-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- MODE 2: LISTEN & FIND (AUDIO-TO-PICTURE QUIZ) -->
+    <section id="view-quiz" class="hidden">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-4xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div>
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100 px-3 py-1 rounded-full mb-1">Audio-to-Picture Challenge</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Listen carefully and tap the matching picture!</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="playQuizPrompt(false)" class="tile-pop inline-flex items-center gap-2 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white px-4 py-2.5 text-sm font-extrabold shadow-sm">
+              <span>🔊</span>
+              <span>Hear Word</span>
+            </button>
+            <button onclick="playQuizPrompt(true)" class="tile-pop inline-flex items-center gap-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 text-sm font-extrabold shadow-sm">
+              <span>💬</span>
+              <span>Hear Clue</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Home-Language Clue -->
+        <div id="quiz-hint-box" class="mb-5 rounded-2xl bg-slate-50 border border-slate-200 px-4 py-2.5 flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500">Need a home-language clue?</span>
+          <button id="quiz-reveal-hint-btn" onclick="revealQuizHint()" class="text-xs font-extrabold text-sky-700 hover:underline">Show Translation Hint</button>
+          <span id="quiz-hint-text" class="hidden text-sm font-bold text-slate-800"></span>
+        </div>
+
+        <!-- 4 Picture Option Cards -->
+        <div id="quiz-options" class="grid grid-cols-2 gap-4"></div>
+
+        <!-- Feedback Banner -->
+        <div id="quiz-feedback" class="hidden mt-5 rounded-2xl p-4 text-center font-extrabold text-sm"></div>
+      </div>
+    </section>
+
+    <!-- MODE 3: SAY & SPELL CHECK -->
+    <section id="view-spell" class="hidden">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-2xl mx-auto">
+        <div class="flex items-center justify-between mb-4">
+          <span id="spell-counter" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Word 1 of 8</span>
+          <div class="flex gap-2">
+            <button onclick="prevSpellWord()" class="rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">← Prev</button>
+            <button onclick="nextSpellWord()" class="rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">Next →</button>
+          </div>
+        </div>
+
+        <!-- Target Visual Prompt Card -->
+        <div class="rounded-3xl bg-[#FAF8F5] border border-slate-200 p-6 text-center mb-6">
+          <div id="spell-emoji" class="text-7xl sm:text-8xl mb-3 select-none">🎒</div>
+          <div id="spell-translation" class="text-base font-bold text-sky-800 mb-2"></div>
+          <p id="spell-sentence-masked" class="text-sm text-slate-600 italic mb-4"></p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button onclick="speakCurrentSpellWord()" class="tile-pop inline-flex items-center gap-1.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 text-xs sm:text-sm font-extrabold shadow-sm">
+              <span>🔊</span> Hear Word
+            </button>
+            <button onclick="speakCurrentSpellSentence()" class="tile-pop inline-flex items-center gap-1.5 rounded-2xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 px-4 py-2 text-xs sm:text-sm font-extrabold shadow-sm">
+              <span>💬</span> Hear Sentence
+            </button>
+          </div>
+        </div>
+
+        <!-- Option A: Speak Word into Microphone -->
+        <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h4 class="text-sm font-extrabold text-emerald-950">Option A: Say the Word Aloud</h4>
+              <p class="text-xs text-emerald-800">Tap the microphone and pronounce the English word.</p>
+            </div>
+            <button id="mic-btn" onclick="startSpeechCheck()" class="tile-pop inline-flex items-center gap-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 text-xs sm:text-sm font-extrabold shadow-sm">
+              <span>🎙️</span>
+              <span id="mic-btn-label">Speak Word</span>
+            </button>
+          </div>
+          <div id="speech-result" class="hidden mt-3 text-xs font-bold rounded-xl bg-white border border-emerald-200 px-3 py-2 text-slate-800"></div>
+        </div>
+
+        <!-- Option B: Spell with Scrambled Letter Tiles -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">Option B: Spell with Letter Tiles</h4>
+              <p class="text-xs text-slate-600">Tap the letters in order to spell the word.</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="giveSpellHint()" class="rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1.5 text-xs font-extrabold">💡 Hint</button>
+              <button onclick="resetSpellTiles()" class="rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-3 py-1.5 text-xs font-bold">↺ Clear</button>
+            </div>
+          </div>
+
+          <!-- Placed Letter Slots -->
+          <div id="spell-slots" class="flex flex-wrap justify-center gap-2 min-h-[52px] p-3 rounded-2xl bg-white border-2 border-dashed border-slate-300 mb-4"></div>
+
+          <!-- Scrambled Letter Tile Pool -->
+          <div id="spell-pool" class="flex flex-wrap justify-center gap-2"></div>
+
+          <div id="spell-feedback" class="hidden mt-4 rounded-xl p-3 text-center text-sm font-extrabold"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 4: GRADED QUIZ & SENTENCE WRITING/SPEAKING CHECK -->
+    <section id="view-assess" class="hidden">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-3xl mx-auto">
+
+        <!-- Scope Selector Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-200">
+          <div>
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full mb-1">Graded Assessment &amp; Production</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Word Quiz &amp; Sentence Check</h3>
+          </div>
+          <div class="inline-flex rounded-2xl bg-slate-100 p-1 border border-slate-200">
+            <button id="assess-scope-cat" onclick="startAssessment('category')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition">📚 Current Category (8)</button>
+            <button id="assess-scope-mixed" onclick="startAssessment('mixed')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition">🎲 Mixed Review (10)</button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mb-6">
+          <div class="flex items-center justify-between text-xs font-extrabold text-slate-600 mb-1.5">
+            <span id="assess-stage-label">Part A: Vocabulary Quiz — Question 1 of 8</span>
+            <span id="assess-running-score" class="text-emerald-700">Score: 0 / 0</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+            <div id="assess-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <!-- PART A: MULTIPLE CHOICE WORD & CLOZE QUIZ -->
+        <div id="assess-part-a">
+          <div class="rounded-3xl bg-[#FAF8F5] border border-slate-200 p-6 text-center mb-5">
+            <span id="assess-q-type-badge" class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full mb-3">Picture-to-Word Match</span>
+            <div id="assess-q-emoji" class="text-6xl sm:text-7xl mb-3 select-none">🎒</div>
+            <p id="assess-q-prompt" class="text-base sm:text-lg font-extrabold text-slate-900 mb-2">Which English word matches this picture?</p>
+            <p id="assess-q-trans" class="text-sm font-bold text-sky-700 mb-3"></p>
+            <button onclick="speakAssessPrompt()" class="tile-pop inline-flex items-center gap-1.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 text-xs font-extrabold shadow-xs">
+              <span>🔊</span>
+              <span>Listen to Clue</span>
+            </button>
+          </div>
+
+          <div id="assess-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="assess-a-feedback" class="hidden mt-5 rounded-2xl p-4 text-sm font-extrabold flex flex-wrap items-center justify-between gap-3"></div>
+        </div>
+
+        <!-- PART B: WRITE OR SPEAK SENTENCES (3 FEATURED WORDS) -->
+        <div id="assess-part-b" class="hidden space-y-5">
+          <div class="rounded-3xl bg-[#FAF8F5] border border-slate-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-3">
+                <span id="sent-emoji" class="text-5xl select-none">🎒</span>
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">Sentence Challenge</span>
+                  <h4 id="sent-target-word" class="text-2xl font-black text-slate-900 mt-0.5">backpack</h4>
+                  <p id="sent-target-trans" class="text-xs font-bold text-sky-700"></p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="speakCurrentSentenceTarget()" class="tile-pop rounded-2xl bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 text-xs font-extrabold">🔊 Word</button>
+                <button onclick="toggleModelSentence()" class="tile-pop rounded-2xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-3.5 py-2 text-xs font-extrabold">💡 Model Sentence</button>
+              </div>
+            </div>
+            <div id="sent-model-box" class="hidden mt-3 rounded-2xl bg-white border border-slate-200 p-3 text-xs text-slate-700 flex items-center justify-between gap-2">
+              <span><strong>Example:</strong> <span id="sent-model-text"></span></span>
+              <button onclick="speakCurrentModelSentence()" class="rounded-xl bg-amber-100 text-amber-950 px-2.5 py-1 font-extrabold shrink-0">🔊 Hear</button>
+            </div>
+          </div>
+
+          <!-- Input Area: Type OR Speak -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label for="student-sentence-input" class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Write or Speak a Complete English Sentence Using This Word:</label>
+              <button id="sent-mic-btn" onclick="dictateStudentSentence()" class="tile-pop inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-extrabold shadow-xs">
+                <span>🎙️</span>
+                <span id="sent-mic-label">Speak Sentence</span>
+              </button>
+            </div>
+            <textarea id="student-sentence-input" rows="2" placeholder="Type your sentence here, or tap 'Speak Sentence' to dictate..." class="w-full rounded-2xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none p-3.5 text-base font-semibold text-slate-900"></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+              <button onclick="fixCapitalAndPeriod()" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 text-xs font-bold">✨ Fix Capital &amp; Period</button>
+              <button onclick="evaluateStudentSentence()" class="tile-pop rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 text-xs sm:text-sm font-extrabold shadow-sm">✅ Check My Sentence</button>
+            </div>
+          </div>
+
+          <!-- 4-Point Instant Feedback Card -->
+          <div id="sent-feedback-card" class="hidden rounded-3xl border p-5 space-y-3"></div>
+        </div>
+
+        <!-- PART C: QUIZ & SENTENCE COMPLETION SUMMARY -->
+        <div id="assess-summary" class="hidden text-center space-y-5 py-4">
+          <div class="text-6xl">🏆</div>
+          <div>
+            <h4 class="text-2xl font-black text-slate-900">Quiz &amp; Sentence Check Complete!</h4>
+            <p id="assess-summary-subtitle" class="text-sm text-slate-600 mt-1">Great job! Your score and sentences are saved to your PDF Report.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+            <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-4">
+              <p class="text-xs font-bold text-indigo-700 uppercase">Word Quiz Score</p>
+              <p id="summary-quiz-score" class="text-2xl font-black text-indigo-950 mt-1">8 / 8 (100%)</p>
+            </div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+              <p class="text-xs font-bold text-emerald-700 uppercase">Sentences Checked</p>
+              <p id="summary-sent-count" class="text-2xl font-black text-emerald-950 mt-1">3 / 3 ⭐</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button onclick="openReportModal()" class="tile-pop rounded-2xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 text-xs sm:text-sm font-extrabold shadow-sm">🖨️ View &amp; Save PDF Report</button>
+            <button onclick="startAssessment(assessState.scope)" class="rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 px-5 py-3 text-xs sm:text-sm font-extrabold">↺ Retake Quiz</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Printable Progress Report Modal -->
+  <div id="report-modal" class="no-print fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-5">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">🖨️ Student Vocabulary Progress Report</h2>
+          <p class="text-xs text-slate-500">Save as PDF or print for class records</p>
+        </div>
+        <button onclick="closeReportModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+        <div>
+          <label for="student-name-input" class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Student Name</label>
+          <input id="student-name-input" type="text" oninput="saveStudentName(this.value)" placeholder="Enter student name..." class="w-full rounded-2xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-amber-800">Total Stars Earned</p>
+            <p class="text-2xl font-black text-amber-950" id="report-stars">0 ⭐</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs font-bold text-slate-600">Words Mastered</p>
+            <p class="text-lg font-extrabold text-slate-900" id="report-mastered-count">0</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="report-breakdown" class="space-y-2.5 mb-6"></div>
+
+      <!-- Student-Created Sentences Preview inside Modal -->
+      <div class="mb-6">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">✍️ Student-Created Sentences Log</h3>
+        <div id="report-sentences-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+        <!-- Two-Step Inline Confirmation for Shared Classroom Devices -->
+        <div>
+          <button id="clear-log-btn-1" onclick="showClearConfirm()" class="rounded-2xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 px-4 py-2 text-xs font-extrabold">🗑️ Clear Student Session Log</button>
+          <div id="clear-log-confirm" class="hidden inline-flex items-center gap-2">
+            <span class="text-xs font-bold text-rose-700">Reset all stars, quizzes &amp; sentences?</span>
+            <button onclick="confirmClearLog()" class="rounded-xl bg-rose-600 text-white px-3 py-1.5 text-xs font-extrabold">Yes, Reset</button>
+            <button onclick="cancelClearConfirm()" class="rounded-xl bg-slate-200 text-slate-700 px-3 py-1.5 text-xs font-bold">Cancel</button>
+          </div>
+        </div>
+
+        <button onclick="printReport()" class="rounded-2xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-xs sm:text-sm font-extrabold shadow-sm">
+          🖨️ Print / Save PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clean Print-Only Certificate Sheet -->
+  <section id="print-sheet" class="hidden print-only p-8 max-w-3xl mx-auto">
+    <div class="border-b-2 border-slate-800 pb-4 mb-6 flex justify-between items-end">
+      <div>
+        <h1 class="text-2xl font-extrabold">Picture Dictionary &amp; Survival Vocabulary</h1>
+        <p class="text-sm text-slate-600">Beginning ELL Practice Suite — Student Progress &amp; Quiz Certificate</p>
+      </div>
+      <p class="text-xs text-slate-500" id="print-date"></p>
+    </div>
+    <div class="grid grid-cols-3 gap-4 mb-6">
+      <div class="print-card p-3 rounded-xl">
+        <p class="text-xs uppercase text-slate-500 font-bold">Student Name</p>
+        <p class="text-base font-extrabold" id="print-student-name">Student</p>
+      </div>
+      <div class="print-card p-3 rounded-xl">
+        <p class="text-xs uppercase text-slate-500 font-bold">Level</p>
+        <p class="text-base font-extrabold" id="print-level">Kids (K–4)</p>
+      </div>
+      <div class="print-card p-3 rounded-xl">
+        <p class="text-xs uppercase text-slate-500 font-bold">Stars &amp; Mastered Words</p>
+        <p class="text-base font-extrabold" id="print-score">0 Stars / 0 Words</p>
+      </div>
+    </div>
+    <h2 class="text-sm font-extrabold uppercase tracking-wider mb-3">Category Mastery &amp; Quiz Scores</h2>
+    <div id="print-breakdown" class="space-y-3 mb-6"></div>
+
+    <h2 class="text-sm font-extrabold uppercase tracking-wider mb-3">Student-Created Sentences</h2>
+    <div id="print-sentences" class="space-y-2"></div>
+  </section>
+
+  <!-- Footer & Collapsible Teacher Customizer Drawer -->
+  <footer class="no-print border-t border-slate-200/80 bg-white/70 mt-10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+      <p>Beginning ELL Practice Suite • Free, offline-ready, zero-login classroom tools</p>
+      <button onclick="toggleTeacherDrawer()" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 font-bold">
+        <span>👩‍🏫</span>
+        <span>Teacher Customize &amp; Class Link</span>
+      </button>
+    </div>
+
+    <!-- Hidden Teacher Customizer Drawer -->
+    <div id="teacher-drawer" class="hidden border-t border-slate-200 bg-slate-50">
+      <div class="max-w-4xl mx-auto px-4 py-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">👩‍🏫 Create a Custom Survival Word List</h3>
+            <p class="text-xs text-slate-600">Enter up to 8 custom words (one per line: <code class="bg-white px-1.5 py-0.5 rounded border">emoji | word | example sentence</code>) to generate a shareable class link.</p>
+          </div>
+          <button onclick="toggleTeacherDrawer()" class="text-xs font-bold text-slate-500 hover:text-slate-800">Close ✕</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Custom Set Title</label>
+            <input id="teacher-set-title" type="text" placeholder="e.g., Science Lab Safety Words" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Target Level</label>
+            <select id="teacher-set-level" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">
+              <option value="kids">Kids (Grades K–4)</option>
+              <option value="older">Older (Grades 5–Adult)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Words (Format: Emoji | English Word | Example Sentence)</label>
+          <textarea id="teacher-words-input" rows="5" class="w-full rounded-2xl border border-slate-300 bg-white p-3 text-xs font-mono" placeholder="🔬 | microscope | We look at tiny cells with a microscope.&#10;🥽 | goggles | Wear safety goggles during the experiment.&#10;🧪 | beaker | Pour the water carefully into the beaker."></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="generateClassLink()" class="rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 text-xs font-extrabold shadow-sm">🔗 Generate &amp; Copy Class Link</button>
+          <input id="generated-link-output" type="text" readonly placeholder="Your custom ?c=... class link will appear here" class="flex-1 min-w-[220px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-600" />
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. MULTILINGUAL VOCABULARY DATABASE (80 Kids + 80 Older = 160 Total Words)
+    // =========================================================================
+    const RTL_LANGS = ['ar', 'prs', 'ps'];
+
+    const VOCAB_DATA = {
+      kids: [
+        {
+          id: 'school',
+          icon: '🏫',
+          name: 'School & Classroom',
+          words: [
+            { w: 'backpack', e: '🎒', s: 'I put my books inside my backpack.', t: { es: 'mochila', ar: 'حقيبة ظهر', zh: '书包', uk: 'рюкзак', vi: 'ba lô', prs: 'بکس مکتب', ps: 'بکس', fr: 'sac à dos', pt: 'mochila', tl: 'bag', ko: '책가방' } },
+            { w: 'pencil', e: '✏️', s: 'I write my name with a yellow pencil.', t: { es: 'lápiz', ar: 'قلم رصاص', zh: '铅笔', uk: 'олівець', vi: 'bút chì', prs: 'پنسل', ps: 'پنسل', fr: 'crayon', pt: 'lápis', tl: 'lapis', ko: '연필' } },
+            { w: 'book', e: '📘', s: 'We read a fun story in our book.', t: { es: 'libro', ar: 'كتاب', zh: '书', uk: 'книга', vi: 'quyển sách', prs: 'کتاب', ps: 'کتاب', fr: 'livre', pt: 'livro', tl: 'libro', ko: '책' } },
+            { w: 'scissors', e: '✂️', s: 'Use the scissors to cut the paper.', t: { es: 'tijeras', ar: 'مقص', zh: '剪刀', uk: 'ножиці', vi: 'cái kéo', prs: 'قیچی', ps: 'قیچي', fr: 'ciseaux', pt: 'tesoura', tl: 'gunting', ko: '가위' } },
+            { w: 'desk', e: '🪑', s: 'Please sit quietly at your desk.', t: { es: 'escritorio', ar: 'مكتب', zh: '课桌', uk: 'парта', vi: 'bàn học', prs: 'میز', ps: 'میز', fr: 'bureau', pt: 'carteira', tl: 'mesa', ko: '책상' } },
+            { w: 'teacher', e: '👩‍🏫', s: 'The teacher helps us learn new words.', t: { es: 'maestra', ar: 'معلمة', zh: '老师', uk: 'вчитель', vi: 'giáo viên', prs: 'معلم', ps: 'ښوونکی', fr: 'professeur', pt: 'professora', tl: 'guro', ko: '선생님' } },
+            { w: 'restroom', e: '🚻', s: 'May I please go to the restroom?', t: { es: 'baño', ar: 'دورة المياه', zh: '洗手间', uk: 'туалет', vi: 'nhà vệ sinh', prs: 'تشناب', ps: 'تشناب', fr: 'toilettes', pt: 'banheiro', tl: 'banyo', ko: '화장실' } },
+            { w: 'bus', e: '🚌', s: 'The yellow school bus takes me home.', t: { es: 'autobús', ar: 'حافلة', zh: '校车', uk: 'автобус', vi: 'xe buýt', prs: 'بس', ps: 'بس', fr: 'bus', pt: 'ônibus', tl: 'bus', ko: '버스' } }
+          ]
+        },
+        {
+          id: 'food',
+          icon: '🍎',
+          name: 'Food & Cafeteria',
+          words: [
+            { w: 'apple', e: '🍎', s: 'I eat a crunchy red apple at lunch.', t: { es: 'manzana', ar: 'تفاحة', zh: '苹果', uk: 'яблуко', vi: 'quả táo', prs: 'سیب', ps: 'مڼه', fr: 'pomme', pt: 'maçã', tl: 'mansanas', ko: '사과' } },
+            { w: 'water', e: '💧', s: 'I drink cold water after recess.', t: { es: 'agua', ar: 'ماء', zh: '水', uk: 'вода', vi: 'nước', prs: 'آب', ps: 'اوبه', fr: 'eau', pt: 'água', tl: 'tubig', ko: '물' } },
+            { w: 'milk', e: '🥛', s: 'I have a carton of milk with lunch.', t: { es: 'leche', ar: 'حليب', zh: '牛奶', uk: 'молоко', vi: 'sữa', prs: 'شیر', ps: 'شیدې', fr: 'lait', pt: 'leite', tl: 'gatas', ko: '우유' } },
+            { w: 'bread', e: '🍞', s: 'We make a sandwich with two slices of bread.', t: { es: 'pan', ar: 'خبز', zh: '面包', uk: 'хліб', vi: 'bánh mì', prs: 'نان', ps: 'ډوډۍ', fr: 'pain', pt: 'pão', tl: 'tinapay', ko: '빵' } },
+            { w: 'rice', e: '🍚', s: 'My family eats warm rice for dinner.', t: { es: 'arroz', ar: 'أرز', zh: '米饭', uk: 'рис', vi: 'cơm', prs: 'برنج', ps: 'وریجې', fr: 'riz', pt: 'arroz', tl: 'kanin', ko: '밥' } },
+            { w: 'banana', e: '🍌', s: 'Peel the yellow banana before eating.', t: { es: 'plátano', ar: 'موزة', zh: '香蕉', uk: 'банан', vi: 'quả chuối', prs: 'کیله', ps: 'کیله', fr: 'banane', pt: 'banana', tl: 'saging', ko: '바나나' } },
+            { w: 'spoon', e: '🥄', s: 'I use a spoon to eat my soup.', t: { es: 'cuchara', ar: 'ملعقة', zh: '勺子', uk: 'ложка', vi: 'cái thìa', prs: 'قاشق', ps: 'کاچوغه', fr: 'cuillère', pt: 'colher', tl: 'kutsara', ko: '숟가락' } },
+            { w: 'lunchbox', e: '🍱', s: 'My lunchbox is on the cafeteria table.', t: { es: 'lonchera', ar: 'صندوق الغداء', zh: '午餐盒', uk: 'ланчбокс', vi: 'hộp cơm trưa', prs: 'قطی نان چاشت', ps: 'د غرمې ډوډۍ بکس', fr: 'boîte à lunch', pt: 'lancheira', tl: 'baunan', ko: '도시락' } }
+          ]
+        },
+        {
+          id: 'health',
+          icon: '🩺',
+          name: 'Health & Body',
+          words: [
+            { w: 'head', e: '🗣️', s: 'I wear a helmet to protect my head.', t: { es: 'cabeza', ar: 'رأس', zh: '头', uk: 'голова', vi: 'đầu', prs: 'سر', ps: 'سر', fr: 'tête', pt: 'cabeça', tl: 'ulo', ko: '머리' } },
+            { w: 'hand', e: '✋', s: 'Raise your hand to ask a question.', t: { es: 'mano', ar: 'يد', zh: '手', uk: 'рука', vi: 'bàn tay', prs: 'دست', ps: 'لاس', fr: 'main', pt: 'mão', tl: 'kamay', ko: '손' } },
+            { w: 'stomach', e: '🤢', s: 'I tell the nurse when my stomach hurts.', t: { es: 'estómago', ar: 'معدة', zh: '肚子', uk: 'живіт', vi: 'bụng', prs: 'معده', ps: 'خېټه', fr: 'ventre', pt: 'barriga', tl: 'tiyan', ko: '배' } },
+            { w: 'tooth', e: '🦷', s: 'I brush every tooth in the morning.', t: { es: 'diente', ar: 'سن', zh: '牙齿', uk: 'зуб', vi: 'răng', prs: 'دندان', ps: 'غاښ', fr: 'dent', pt: 'dente', tl: 'ngipin', ko: '치아' } },
+            { w: 'nurse', e: '👩‍⚕️', s: 'The school nurse puts a bandage on my knee.', t: { es: 'enfermera', ar: 'ممرضة', zh: '护士', uk: 'медсестра', vi: 'y tá', prs: 'نرس', ps: 'نرسه', fr: 'infirmière', pt: 'enfermeira', tl: 'nars', ko: '간호사' } },
+            { w: 'soap', e: '🧼', s: 'Wash your hands with soap and water.', t: { es: 'jabón', ar: 'صابون', zh: '肥皂', uk: 'мило', vi: 'xà phòng', prs: 'صابون', ps: 'صابون', fr: 'savon', pt: 'sabonete', tl: 'sabon', ko: '비누' } },
+            { w: 'bandage', e: '🩹', s: 'I need a small bandage for my finger.', t: { es: 'curita', ar: 'ضمادة', zh: '创可贴', uk: 'пластир', vi: 'băng cá nhân', prs: 'پلستر زخم', ps: 'پټۍ', fr: 'pansement', pt: 'curativo', tl: 'band-aid', ko: '반창고' } },
+            { w: 'sleep', e: '😴', s: 'Children need plenty of sleep every night.', t: { es: 'dormir', ar: 'نوم', zh: '睡觉', uk: 'сон', vi: 'ngủ', prs: 'خواب', ps: 'خوب', fr: 'dormir', pt: 'dormir', tl: 'tulog', ko: '잠' } }
+          ]
+        },
+        {
+          id: 'home',
+          icon: '🏡',
+          name: 'Home & Family',
+          words: [
+            { w: 'mother', e: '👩', s: 'My mother walks with me to school.', t: { es: 'madre', ar: 'أم', zh: '妈妈', uk: 'мати', vi: 'mẹ', prs: 'مادر', ps: 'مور', fr: 'mère', pt: 'mãe', tl: 'nanay', ko: '어머니' } },
+            { w: 'father', e: '👨', s: 'My father cooks dinner in the kitchen.', t: { es: 'padre', ar: 'أب', zh: '爸爸', uk: 'батько', vi: 'bố', prs: 'پدر', ps: 'پلار', fr: 'père', pt: 'pai', tl: 'tatay', ko: '아버지' } },
+            { w: 'baby', e: '👶', s: 'The little baby is smiling at me.', t: { es: 'bebé', ar: 'طفل رضيع', zh: '宝宝', uk: 'немовля', vi: 'em bé', prs: 'نوزاد', ps: 'ماشوم', fr: 'bébé', pt: 'bebê', tl: 'sanggol', ko: '아기' } },
+            { w: 'house', e: '🏠', s: 'Our house has a blue front door.', t: { es: 'casa', ar: 'منزل', zh: '房子', uk: 'будинок', vi: 'ngôi nhà', prs: 'خانه', ps: 'کور', fr: 'maison', pt: 'casa', tl: 'bahay', ko: '집' } },
+            { w: 'bed', e: '🛏️', s: 'I make my bed every morning.', t: { es: 'cama', ar: 'سرير', zh: '床', uk: 'ліжко', vi: 'giường', prs: 'تخت خواب', ps: 'کټ', fr: 'lit', pt: 'cama', tl: 'kama', ko: '침대' } },
+            { w: 'door', e: '🚪', s: 'Please close the door softly.', t: { es: 'puerta', ar: 'باب', zh: '门', uk: 'двері', vi: 'cánh cửa', prs: 'دروازه', ps: 'دروازه', fr: 'porte', pt: 'porta', tl: 'pinto', ko: '문' } },
+            { w: 'phone', e: '📱', s: 'My parents call the school on the phone.', t: { es: 'teléfono', ar: 'هاتف', zh: '电话', uk: 'телефон', vi: 'điện thoại', prs: 'تیلیفون', ps: 'ټیلیفون', fr: 'téléphone', pt: 'telefone', tl: 'telepono', ko: '전화기' } },
+            { w: 'dog', e: '🐕', s: 'Our friendly dog likes to play fetch.', t: { es: 'perro', ar: 'كلب', zh: '狗', uk: 'собака', vi: 'con chó', prs: 'سگ', ps: 'سپی', fr: 'chien', pt: 'cachorro', tl: 'aso', ko: '강아지' } }
+          ]
+        },
+        {
+          id: 'clothing',
+          icon: '🧥',
+          name: 'Clothing & Weather',
+          words: [
+            { w: 'coat', e: '🧥', s: 'Put on your warm coat when it is cold.', t: { es: 'abrigo', ar: 'معطف', zh: '外套', uk: 'пальто', vi: 'áo khoác', prs: 'کرتی', ps: 'کوټ', fr: 'manteau', pt: 'casaco', tl: 'dyaket', ko: '코트' } },
+            { w: 'shoes', e: '👟', s: 'Tie your shoes before running outside.', t: { es: 'zapatos', ar: 'حذاء', zh: '鞋子', uk: 'взуття', vi: 'đôi giày', prs: 'بوت', ps: 'بوټان', fr: 'chaussures', pt: 'sapatos', tl: 'sapatos', ko: '신발' } },
+            { w: 'hat', e: '🧢', s: 'I wear a hat on sunny days.', t: { es: 'gorra', ar: 'قبعة', zh: '帽子', uk: 'шапка', vi: 'cái mũ', prs: 'کلاه', ps: 'خولۍ', fr: 'chapeau', pt: 'chapéu', tl: 'sumbrero', ko: '모자' } },
+            { w: 'shirt', e: '👕', s: 'Today I am wearing a green shirt.', t: { es: 'camisa', ar: 'قميص', zh: '衬衫', uk: 'сорочка', vi: 'áo sơ mi', prs: 'یخن قاق', ps: 'کمیس', fr: 'chemise', pt: 'camisa', tl: 'kamiseta', ko: '셔츠' } },
+            { w: 'sunny', e: '☀️', s: 'It is bright and sunny outside today.', t: { es: 'soleado', ar: 'مشمس', zh: '晴朗的', uk: 'сонячно', vi: 'nắng', prs: 'آفتابی', ps: 'لمر', fr: 'ensoleillé', pt: 'ensolarado', tl: 'maaraw', ko: '맑은' } },
+            { w: 'rain', e: '🌧️', s: 'Bring an umbrella when you see rain.', t: { es: 'lluvia', ar: 'مطر', zh: '雨', uk: 'дощ', vi: 'mưa', prs: 'باران', ps: 'باران', fr: 'pluie', pt: 'chuva', tl: 'ulan', ko: '비' } },
+            { w: 'snow', e: '❄️', s: 'White snow falls in the winter.', t: { es: 'nieve', ar: 'ثلج', zh: '雪', uk: 'сніг', vi: 'tuyết', prs: 'برف', ps: 'واوره', fr: 'neige', pt: 'neve', tl: 'niyebe', ko: '눈' } },
+            { w: 'wind', e: '💨', s: 'The strong wind blows the leaves.', t: { es: 'viento', ar: 'رياح', zh: '风', uk: 'вітер', vi: 'gió', prs: 'باد', ps: 'باد', fr: 'vent', pt: 'vento', tl: 'hangin', ko: '바람' } }
+          ]
+        },
+        {
+          id: 'community',
+          icon: '🏙️',
+          name: 'Community & Places',
+          words: [
+            { w: 'library', e: '📚', s: 'We borrow free books from the library.', t: { es: 'biblioteca', ar: 'مكتبة', zh: '图书馆', uk: 'бібліотека', vi: 'thư viện', prs: 'کتابخانه', ps: 'کتابتون', fr: 'bibliothèque', pt: 'biblioteca', tl: 'aklatan', ko: '도서관' } },
+            { w: 'park', e: '🛝', s: 'Friends play on the swings at the park.', t: { es: 'parque', ar: 'حديقة', zh: '公园', uk: 'парк', vi: 'công viên', prs: 'پارک', ps: 'پارک', fr: 'parc', pt: 'parque', tl: 'parke', ko: '공원' } },
+            { w: 'store', e: '🛒', s: 'We buy fruit and bread at the store.', t: { es: 'tienda', ar: 'متجر', zh: '商店', uk: 'магазин', vi: 'cửa hàng', prs: 'دکان', ps: 'دوکان', fr: 'magasin', pt: 'loja', tl: 'tindahan', ko: '가게' } },
+            { w: 'hospital', e: '🏥', s: 'Doctors help sick people at the hospital.', t: { es: 'hospital', ar: 'مستشفى', zh: '医院', uk: 'лікарня', vi: 'bệnh viện', prs: 'شفاخانه', ps: 'روغتون', fr: 'hôpital', pt: 'hospital', tl: 'ospital', ko: '병원' } },
+            { w: 'police', e: '🚓', s: 'A police officer helps keep our street safe.', t: { es: 'policía', ar: 'شرطة', zh: '警察', uk: 'поліція', vi: 'cảnh sát', prs: 'پولیس', ps: 'پولیس', fr: 'police', pt: 'polícia', tl: 'pulis', ko: '경찰' } },
+            { w: 'crosswalk', e: '🚸', s: 'Look both ways and use the crosswalk.', t: { es: 'cruce peatonal', ar: 'ممر المشاة', zh: '人行横道', uk: 'пішохідний перехід', vi: 'vạch qua đường', prs: 'خط عابر پیاده', ps: 'د پلي تګ لاره', fr: 'passage piéton', pt: 'faixa de pedestres', tl: 'tawiran', ko: '횡단보도' } },
+            { w: 'playground', e: '🏀', s: 'We play basketball on the school playground.', t: { es: 'patio de recreo', ar: 'ملعب', zh: '操场', uk: 'ігровий майданчик', vi: 'sân chơi', prs: 'میدان بازی', ps: 'د لوبو میدان', fr: 'cour de récréation', pt: 'parquinho', tl: 'palaruan', ko: '놀이터' } },
+            { w: 'firefighter', e: '🚒', s: 'The firefighter drives a bright red truck.', t: { es: 'bombero', ar: 'رجل إطفاء', zh: '消防员', uk: 'пожежник', vi: 'lính cứu hỏa', prs: 'اطفائیه', ps: 'اور وژونکی', fr: 'pompier', pt: 'bombeiro', tl: 'bumbero', ko: '소방관' } }
+          ]
+        },
+        {
+          id: 'numbers_colors',
+          icon: '🎨',
+          name: 'Numbers, Colors & Shapes',
+          words: [
+            { w: 'one', e: '1️⃣', s: 'I have one red apple in my lunchbox.', t: { es: 'uno', ar: 'واحد', zh: '一', uk: 'один', vi: 'một', prs: 'یک', ps: 'یو', fr: 'un', pt: 'um', tl: 'isa', ko: '하나' } },
+            { w: 'ten', e: '🔟', s: 'We can count from one to ten together.', t: { es: 'diez', ar: 'عشرة', zh: '十', uk: 'десять', vi: 'mười', prs: 'ده', ps: 'لس', fr: 'dix', pt: 'dez', tl: 'sampu', ko: '열' } },
+            { w: 'red', e: '🔴', s: 'The stop sign on the corner is red.', t: { es: 'rojo', ar: 'أحمر', zh: '红色', uk: 'червоний', vi: 'màu đỏ', prs: 'سرخ', ps: 'سور', fr: 'rouge', pt: 'vermelho', tl: 'pula', ko: '빨간색' } },
+            { w: 'blue', e: '🔵', s: 'Look up at the clear blue sky.', t: { es: 'azul', ar: 'أزرق', zh: '蓝色', uk: 'синій', vi: 'màu xanh dương', prs: 'آبی', ps: 'آبي', fr: 'bleu', pt: 'azul', tl: 'asul', ko: '파란색' } },
+            { w: 'green', e: '🟢', s: 'The grass in the park is bright green.', t: { es: 'verde', ar: 'أخضر', zh: '绿色', uk: 'зелений', vi: 'màu xanh lá', prs: 'سبز', ps: 'شین', fr: 'vert', pt: 'verde', tl: 'berde', ko: '초록색' } },
+            { w: 'yellow', e: '🟡', s: 'The bright sun looks warm and yellow.', t: { es: 'amarillo', ar: 'أصفر', zh: '黄色', uk: 'жовтий', vi: 'màu vàng', prs: 'زرد', ps: 'ژیړ', fr: 'jaune', pt: 'amarelo', tl: 'dilaw', ko: '노란색' } },
+            { w: 'circle', e: '⭕', s: 'A round clock has the shape of a circle.', t: { es: 'círculo', ar: 'دائرة', zh: '圆形', uk: 'коло', vi: 'hình tròn', prs: 'دایره', ps: 'دایره', fr: 'cercle', pt: 'círculo', tl: 'bilog', ko: '원' } },
+            { w: 'square', e: '🟦', s: 'A square has four equal straight sides.', t: { es: 'cuadrado', ar: 'مربع', zh: '正方形', uk: 'квадрат', vi: 'hình vuông', prs: 'مربع', ps: 'مربع', fr: 'carré', pt: 'quadrado', tl: 'parisukat', ko: '정사각형' } }
+          ]
+        },
+        {
+          id: 'feelings',
+          icon: '😊',
+          name: 'Feelings & Emotions',
+          words: [
+            { w: 'happy', e: '😄', s: 'I feel happy when I play with my friends.', t: { es: 'feliz', ar: 'سعيد', zh: '开心', uk: 'щасливий', vi: 'vui vẻ', prs: 'خوشحال', ps: 'خوشحاله', fr: 'heureux', pt: 'feliz', tl: 'masaya', ko: '행복한' } },
+            { w: 'sad', e: '😢', s: 'She feels sad when she misses her family.', t: { es: 'triste', ar: 'حزين', zh: '难过', uk: 'сумний', vi: 'buồn', prs: 'غمگین', ps: 'خپه', fr: 'triste', pt: 'triste', tl: 'malungkot', ko: '슬픈' } },
+            { w: 'angry', e: '😠', s: 'Take a deep breath when you feel angry.', t: { es: 'enojado', ar: 'غاضب', zh: '生气', uk: 'сердитий', vi: 'tức giận', prs: 'قهر', ps: 'غوسه', fr: 'en colère', pt: 'bravo', tl: 'galit', ko: '화난' } },
+            { w: 'tired', e: '🥱', s: 'I am tired after running at recess.', t: { es: 'cansado', ar: 'متعب', zh: '累了', uk: 'втомлений', vi: 'mệt mỏi', prs: 'خسته', ps: 'ستړی', fr: 'fatigué', pt: 'cansado', tl: 'pagod', ko: '피곤한' } },
+            { w: 'hungry', e: '🍽️', s: 'It is lunchtime and my stomach feels hungry.', t: { es: 'hambriento', ar: 'جائع', zh: '饿了', uk: 'голодний', vi: 'đói', prs: 'گرسنه', ps: 'وږی', fr: 'affamé', pt: 'com fome', tl: 'gutom', ko: '배고픈' } },
+            { w: 'thirsty', e: '🥤', s: 'I am thirsty and would like some water.', t: { es: 'sediento', ar: 'عطشان', zh: '渴了', uk: 'спраглий', vi: 'khát nước', prs: 'تشنه', ps: 'تږی', fr: 'assoiffé', pt: 'com sede', tl: 'uhaw', ko: '목마른' } },
+            { w: 'scared', e: '😨', s: 'Loud thunder can make little children scared.', t: { es: 'asustado', ar: 'خائف', zh: '害怕', uk: 'наляканий', vi: 'sợ hãi', prs: 'ترسیده', ps: 'ویریدلی', fr: 'effrayé', pt: 'assustado', tl: 'takot', ko: '무서운' } },
+            { w: 'excited', e: '🤩', s: 'We are excited for our class field trip!', t: { es: 'emocionado', ar: 'متحمس', zh: '兴奋', uk: 'схвильований', vi: 'hào hứng', prs: 'هیجان زده', ps: 'خوښ او هیجاني', fr: 'excité', pt: 'animado', tl: 'nasasabik', ko: '신난' } }
+          ]
+        },
+        {
+          id: 'actions',
+          icon: '🏃',
+          name: 'Actions & Everyday Verbs',
+          words: [
+            { w: 'read', e: '📖', s: 'We read library books together every afternoon.', t: { es: 'leer', ar: 'يقرأ', zh: '读', uk: 'читати', vi: 'đọc', prs: 'خواندن', ps: 'لوستل', fr: 'lire', pt: 'ler', tl: 'magbasa', ko: '읽다' } },
+            { w: 'write', e: '✍️', s: 'Please write the date at the top of the page.', t: { es: 'escribir', ar: 'يكتب', zh: '写', uk: 'писати', vi: 'viết', prs: 'نوشتن', ps: 'لیکل', fr: 'écrire', pt: 'escrever', tl: 'magsulat', ko: '쓰다' } },
+            { w: 'listen', e: '👂', s: 'Listen carefully when the teacher is speaking.', t: { es: 'escuchar', ar: 'يستمع', zh: '听', uk: 'слухати', vi: 'nghe', prs: 'گوش دادن', ps: 'غوږ نیول', fr: 'écouter', pt: 'ouvir', tl: 'makinig', ko: '듣다' } },
+            { w: 'speak', e: '🗣️', s: 'We practice how to speak English in class.', t: { es: 'hablar', ar: 'يتكلم', zh: '说', uk: 'говорити', vi: 'nói', prs: 'صحبت کردن', ps: 'خبرې کول', fr: 'parler', pt: 'falar', tl: 'magsalita', ko: '말하다' } },
+            { w: 'walk', e: '🚶', s: 'Always walk safely in the school hallway.', t: { es: 'caminar', ar: 'يمشي', zh: '走', uk: 'йти', vi: 'đi bộ', prs: 'قدم زدن', ps: 'تګ کول', fr: 'marcher', pt: 'andar', tl: 'maglakad', ko: '걷다' } },
+            { w: 'run', e: '🏃', s: 'We can run fast on the grassy field.', t: { es: 'correr', ar: 'يجري', zh: '跑', uk: 'бігати', vi: 'chạy', prs: 'دویدن', ps: 'منډه وهل', fr: 'courir', pt: 'correr', tl: 'tumakbo', ko: '달리다' } },
+            { w: 'help', e: '🤝', s: 'Good classmates help each other clean up.', t: { es: 'ayudar', ar: 'يساعد', zh: '帮助', uk: 'допомагати', vi: 'giúp đỡ', prs: 'کمک کردن', ps: 'مرسته کول', fr: 'aider', pt: 'ajudar', tl: 'tumulong', ko: '돕다' } },
+            { w: 'share', e: '🖍️', s: 'We share the colored markers at our table.', t: { es: 'compartir', ar: 'يشارك', zh: '分享', uk: 'ділитися', vi: 'chia sẻ', prs: 'شریک ساختن', ps: 'شریکول', fr: 'partager', pt: 'compartilhar', tl: 'magbahagi', ko: '나누다' } }
+          ]
+        },
+        {
+          id: 'nature',
+          icon: '🌳',
+          name: 'Nature & Animals',
+          words: [
+            { w: 'sun', e: '🌞', s: 'The warm sun shines high in the sky.', t: { es: 'sol', ar: 'شمس', zh: '太阳', uk: 'сонце', vi: 'mặt trời', prs: 'آفتاب', ps: 'لمر', fr: 'soleil', pt: 'sol', tl: 'araw', ko: '태양' } },
+            { w: 'tree', e: '🌳', s: 'A tall green tree gives us cool shade.', t: { es: 'árbol', ar: 'شجرة', zh: '树', uk: 'дерево', vi: 'cái cây', prs: 'درخت', ps: 'ونه', fr: 'arbre', pt: 'árvore', tl: 'puno', ko: '나무' } },
+            { w: 'flower', e: '🌸', s: 'A pretty pink flower grows in the garden.', t: { es: 'flor', ar: 'زهرة', zh: '花', uk: 'квітка', vi: 'bông hoa', prs: 'گل', ps: 'ګل', fr: 'fleur', pt: 'flor', tl: 'bulaklak', ko: '꽃' } },
+            { w: 'bird', e: '🐦', s: 'Listen to the small bird singing in the morning.', t: { es: 'pájaro', ar: 'طائر', zh: '鸟', uk: 'птах', vi: 'con chim', prs: 'پرنده', ps: 'مرغۍ', fr: 'oiseau', pt: 'pássaro', tl: 'ibon', ko: '새' } },
+            { w: 'fish', e: '🐟', s: 'Orange fish swim quietly in the pond.', t: { es: 'pez', ar: 'سمكة', zh: '鱼', uk: 'риба', vi: 'con cá', prs: 'ماهی', ps: 'کب', fr: 'poisson', pt: 'peixe', tl: 'isda', ko: '물고기' } },
+            { w: 'cat', e: '🐈', s: 'The soft cat likes to nap near the window.', t: { es: 'gato', ar: 'قطة', zh: '猫', uk: 'кіт', vi: 'con mèo', prs: 'پشک', ps: 'پیشو', fr: 'chat', pt: 'gato', tl: 'pusa', ko: '고양이' } },
+            { w: 'butterfly', e: '🦋', s: 'A colorful butterfly landed on the leaf.', t: { es: 'mariposa', ar: 'فراشة', zh: '蝴蝶', uk: 'метелик', vi: 'con bướm', prs: 'شاپرک', ps: 'پتنگ', fr: 'papillon', pt: 'borboleta', tl: 'paruparo', ko: '나비' } },
+            { w: 'mountain', e: '⛰️', s: 'We can see a high mountain far away.', t: { es: 'montaña', ar: 'جبل', zh: '山', uk: 'гора', vi: 'ngọn núi', prs: 'کوه', ps: 'غر', fr: 'montagne', pt: 'montanha', tl: 'bundok', ko: '산' } }
+          ]
+        }
+      ],
+      older: [
+        {
+          id: 'school',
+          icon: '🎓',
+          name: 'School & Academic',
+          words: [
+            { w: 'schedule', e: '🗓️', s: 'Check your class schedule to find Room 204.', t: { es: 'horario', ar: 'جدول الحصص', zh: '课程表', uk: 'розклад', vi: 'thời khóa biểu', prs: 'تقسیم اوقات', ps: 'مهالویش', fr: 'emploi du temps', pt: 'horário', tl: 'iskedyul', ko: '시간표' } },
+            { w: 'notebook', e: '📓', s: 'Write today’s vocabulary notes in your notebook.', t: { es: 'cuaderno', ar: 'دفتر ملاحظات', zh: '笔记本', uk: 'зошит', vi: 'vở ghi chép', prs: 'کتابچه', ps: 'کتابچه', fr: 'cahier', pt: 'caderno', tl: 'kuwaderno', ko: '공책' } },
+            { w: 'assignment', e: '📝', s: 'Please submit your assignment before Friday.', t: { es: 'tarea', ar: 'واجب دراسي', zh: '作业', uk: 'завдання', vi: 'bài tập', prs: 'کارخانگی', ps: 'کورنۍ دنده', fr: 'devoir', pt: 'tarefa', tl: 'takdang-aralin', ko: '과제' } },
+            { w: 'counselor', e: '🗣️', s: 'The school counselor helps students choose classes.', t: { es: 'consejero', ar: 'مرشد طلابي', zh: '辅导员', uk: 'шкільний консультант', vi: 'cố vấn học tập', prs: 'مشاور مکتب', ps: 'مشاور', fr: 'conseiller', pt: 'orientador', tl: 'tagapayo', ko: '상담교사' } },
+            { w: 'locker', e: '🔐', s: 'Keep your jacket inside your hallway locker.', t: { es: 'casillero', ar: 'خزانة', zh: '储物柜', uk: 'шафка', vi: 'tủ khóa', prs: 'الماری قفل دار', ps: 'لاکیر', fr: 'casier', pt: 'armário', tl: 'loker', ko: '사물함' } },
+            { w: 'calculator', e: '🧮', s: 'You may use a calculator during math practice.', t: { es: 'calculadora', ar: 'آلة حاسبة', zh: '计算器', uk: 'калькулятор', vi: 'máy tính bỏ túi', prs: 'ماشین حساب', ps: 'ماشین حساب', fr: 'calculatrice', pt: 'calculadora', tl: 'kalkulador', ko: '계산기' } },
+            { w: 'dictionary', e: '📖', s: 'Look up unfamiliar words in a bilingual dictionary.', t: { es: 'diccionario', ar: 'قاموس', zh: '词典', uk: 'словник', vi: 'từ điển', prs: 'قاموس', ps: 'قاموس', fr: 'dictionnaire', pt: 'dicionário', tl: 'diksiyunaryo', ko: '사전' } },
+            { w: 'attendance', e: '✅', s: 'Daily attendance is important for graduation.', t: { es: 'asistencia', ar: 'الحضور', zh: '出勤', uk: 'відвідуваність', vi: 'điểm danh', prs: 'حاضری', ps: 'حاضري', fr: 'présence', pt: 'frequência', tl: 'pagpasok', ko: '출석' } }
+          ]
+        },
+        {
+          id: 'food',
+          icon: '🥗',
+          name: 'Food & Groceries',
+          words: [
+            { w: 'receipt', e: '🧾', s: 'Keep your receipt after paying at the register.', t: { es: 'recibo', ar: 'إيصال', zh: '收据', uk: 'чек', vi: 'hóa đơn', prs: 'رسید', ps: 'رسید', fr: 'reçu', pt: 'recibo', tl: 'resibo', ko: '영수증' } },
+            { w: 'vegetables', e: '🥦', s: 'Fresh vegetables are in the produce section.', t: { es: 'verduras', ar: 'خضروات', zh: '蔬菜', uk: 'овочі', vi: 'rau củ', prs: 'سبزیجات', ps: 'سبزیجات', fr: 'légumes', pt: 'legumes', tl: 'gulay', ko: '채소' } },
+            { w: 'breakfast', e: '🍳', s: 'Eating breakfast gives you energy for class.', t: { es: 'desayuno', ar: 'فطور', zh: '早餐', uk: 'сніданок', vi: 'bữa sáng', prs: 'صبحانه', ps: 'سهارنۍ', fr: 'petit-déjeuner', pt: 'café da manhã', tl: 'almusal', ko: '아침 식사' } },
+            { w: 'allergy', e: '⚠️', s: 'Tell the cafeteria staff if you have a food allergy.', t: { es: 'alergia', ar: 'حساسية', zh: '过敏', uk: 'алергія', vi: 'dị ứng', prs: 'حساسیت', ps: 'حساسیت', fr: 'allergie', pt: 'alergia', tl: 'alerdyi', ko: '알레르기' } },
+            { w: 'beverage', e: '🥤', s: 'Would you like water or another beverage?', t: { es: 'bebida', ar: 'مشروب', zh: '饮料', uk: 'напій', vi: 'đồ uống', prs: 'نوشیدنی', ps: 'څښاک', fr: 'boisson', pt: 'bebida', tl: 'inumin', ko: '음료' } },
+            { w: 'grocery', e: '🛒', s: 'We buy weekly food at the neighborhood grocery store.', t: { es: 'comestibles', ar: 'بقالة', zh: '食品杂货', uk: 'продукти', vi: 'cửa hàng tạp hóa', prs: 'مواد خوراکه', ps: 'خوراکي توکي', fr: 'épicerie', pt: 'mercearia', tl: 'groseri', ko: '식료품' } },
+            { w: 'ingredients', e: '🧂', s: 'Read the ingredients label on the package.', t: { es: 'ingredientes', ar: 'مكونات', zh: '成分', uk: 'інгредієнти', vi: 'thành phần', prs: 'مواد تشکیل دهنده', ps: 'اجزا', fr: 'ingrédients', pt: 'ingredientes', tl: 'sangkap', ko: '재료' } },
+            { w: 'utensils', e: '🍴', s: 'Clean forks and spoons are near the napkins.', t: { es: 'utensilios', ar: 'أدوات المائدة', zh: '餐具', uk: 'столові прибори', vi: 'dụng cụ ăn uống', prs: 'قاشق و پنجه', ps: 'د خوړو لوښي', fr: 'couverts', pt: 'talheres', tl: 'kubyertos', ko: '식기류' } }
+          ]
+        },
+        {
+          id: 'health',
+          icon: '🏥',
+          name: 'Health & Medical',
+          words: [
+            { w: 'appointment', e: '📅', s: 'I have a dental appointment at three o’clock.', t: { es: 'cita', ar: 'موعد', zh: '预约', uk: 'прийом у лікаря', vi: 'cuộc hẹn', prs: 'وقت ملاقات', ps: 'وخت اخیستل', fr: 'rendez-vous', pt: 'consulta', tl: 'appointment', ko: '예약' } },
+            { w: 'pharmacy', e: '💊', s: 'Pick up your medicine at the local pharmacy.', t: { es: 'farmacia', ar: 'صيدلية', zh: '药房', uk: 'аптека', vi: 'hiệu thuốc', prs: 'دواخانه', ps: 'درملتون', fr: 'pharmacie', pt: 'farmácia', tl: 'botika', ko: '약국' } },
+            { w: 'fever', e: '🤒', s: 'Stay home and rest if you have a high fever.', t: { es: 'fiebre', ar: 'حمى', zh: '发烧', uk: 'лихоманка', vi: 'sốt', prs: 'تب', ps: 'تبه', fr: 'fièvre', pt: 'febre', tl: 'lagnat', ko: '열' } },
+            { w: 'headache', e: '🤕', s: 'Drinking water can sometimes help a mild headache.', t: { es: 'dolor de cabeza', ar: 'صداع', zh: '头痛', uk: 'головний біль', vi: 'đau đầu', prs: 'سردردی', ps: 'سر درد', fr: 'mal de tête', pt: 'dor de cabeça', tl: 'sakit ng ulo', ko: '두통' } },
+            { w: 'emergency', e: '🚑', s: 'Call 911 immediately in a medical emergency.', t: { es: 'emergencia', ar: 'طوارئ', zh: '紧急情况', uk: 'надзвичайна ситуація', vi: 'khẩn cấp', prs: 'حالت عاجل', ps: 'بیړنی حالت', fr: 'urgence', pt: 'emergência', tl: 'emerhensya', ko: '응급 상황' } },
+            { w: 'medicine', e: '🧴', s: 'Follow the directions on the medicine bottle.', t: { es: 'medicina', ar: 'دواء', zh: '药物', uk: 'ліки', vi: 'thuốc', prs: 'دوا', ps: 'درمل', fr: 'médicament', pt: 'remédio', tl: 'gamot', ko: '약' } },
+            { w: 'cough', e: '😷', s: 'Cover your mouth when you cough or sneeze.', t: { es: 'tos', ar: 'سعال', zh: '咳嗽', uk: 'кашель', vi: 'ho', prs: 'سرفه', ps: 'ټوخی', fr: 'toux', pt: 'tosse', tl: 'ubo', ko: '기침' } },
+            { w: 'insurance', e: '🪪', s: 'Bring your health insurance card to the clinic.', t: { es: 'seguro médico', ar: 'تأمين صحي', zh: '保险', uk: 'страхування', vi: 'bảo hiểm', prs: 'بیمه صحی', ps: 'روغتیا بیمه', fr: 'assurance', pt: 'seguro', tl: 'seguro', ko: '보험' } }
+          ]
+        },
+        {
+          id: 'home',
+          icon: '🏢',
+          name: 'Housing & Family',
+          words: [
+            { w: 'apartment', e: '🏢', s: 'Our apartment is on the second floor.', t: { es: 'apartamento', ar: 'شقة', zh: '公寓', uk: 'квартира', vi: 'căn hộ', prs: 'اپارتمان', ps: 'اپارتمان', fr: 'appartement', pt: 'apartamento', tl: 'apartment', ko: '아파트' } },
+            { w: 'address', e: '📍', s: 'Write your street address and zip code clearly.', t: { es: 'dirección', ar: 'عنوان', zh: '地址', uk: 'адреса', vi: 'địa chỉ', prs: 'آدرس', ps: 'پته', fr: 'adresse', pt: 'endereço', tl: 'tirahan', ko: '주소' } },
+            { w: 'kitchen', e: '🍳', s: 'Please turn off the stove in the kitchen.', t: { es: 'cocina', ar: 'مطبخ', zh: '厨房', uk: 'кухня', vi: 'nhà bếp', prs: 'آشپزخانه', ps: 'پخلنځی', fr: 'cuisine', pt: 'cozinha', tl: 'kusina', ko: '부엌' } },
+            { w: 'laundry', e: '🧺', s: 'We wash our clothes in the laundry room.', t: { es: 'lavandería', ar: 'غسيل الملابس', zh: '洗衣', uk: 'прання', vi: 'giặt ủi', prs: 'لباس شویی', ps: 'کالي مینځل', fr: 'lessive', pt: 'lavanderia', tl: 'labada', ko: '빨래' } },
+            { w: 'neighbor', e: '🤝', s: 'Our friendly neighbor welcomed us to the building.', t: { es: 'vecino', ar: 'جار', zh: '邻居', uk: 'сусід', vi: 'hàng xóm', prs: 'همسایه', ps: 'ګاونډی', fr: 'voisin', pt: 'vizinho', tl: 'kapitbahay', ko: '이웃' } },
+            { w: 'electricity', e: '💡', s: 'Pay the electricity bill before the due date.', t: { es: 'electricidad', ar: 'كهرباء', zh: '电', uk: 'електрика', vi: 'điện', prs: 'برق', ps: 'بریښنا', fr: 'électricité', pt: 'eletricidade', tl: 'kuryente', ko: '전기' } },
+            { w: 'key', e: '🔑', s: 'Remember to take your house key when you leave.', t: { es: 'llave', ar: 'مفتاح', zh: '钥匙', uk: 'ключ', vi: 'chìa khóa', prs: 'کلید', ps: 'کیلي', fr: 'clé', pt: 'chave', tl: 'susi', ko: '열쇠' } },
+            { w: 'relatives', e: '👨‍👩‍👧‍👦', s: 'We video-call our relatives every weekend.', t: { es: 'parientes', ar: 'أقارب', zh: '亲戚', uk: 'родичі', vi: 'họ hàng', prs: 'اقارب', ps: 'خپلوان', fr: 'proches', pt: 'parentes', tl: 'kamag-anak', ko: '친척' } }
+          ]
+        },
+        {
+          id: 'clothing',
+          icon: '🌦️',
+          name: 'Clothing & Weather',
+          words: [
+            { w: 'jacket', e: '🧥', s: 'Bring a light jacket because evening air gets cool.', t: { es: 'chaqueta', ar: 'سترة', zh: '夹克', uk: 'куртка', vi: 'áo khoác nhẹ', prs: 'جاکت', ps: 'جاکټ', fr: 'veste', pt: 'jaqueta', tl: 'dyaket', ko: '재킷' } },
+            { w: 'umbrella', e: '☂️', s: 'Take an umbrella when the forecast predicts rain.', t: { es: 'paraguas', ar: 'مظلة', zh: '雨伞', uk: 'парасолька', vi: 'cái ô', prs: 'چتری', ps: 'چترۍ', fr: 'parapluie', pt: 'guarda-chuva', tl: 'payong', ko: '우산' } },
+            { w: 'temperature', e: '🌡️', s: 'Check the morning temperature before getting dressed.', t: { es: 'temperatura', ar: 'درجة الحرارة', zh: '温度', uk: 'температура', vi: 'nhiệt độ', prs: 'درجه حرارت', ps: 'تودوخه', fr: 'température', pt: 'temperatura', tl: 'temperatura', ko: '기온' } },
+            { w: 'forecast', e: '🌤️', s: 'The weather forecast says it will be clear tomorrow.', t: { es: 'pronóstico', ar: 'توقعات الطقس', zh: '天气预报', uk: 'прогноз погоди', vi: 'dự báo thời tiết', prs: 'پیش بینی هوا', ps: 'د هوا اټکل', fr: 'météo', pt: 'previsão', tl: 'ulat ng panahon', ko: '일기 예보' } },
+            { w: 'sweater', e: '🧶', s: 'A wool sweater keeps you warm in autumn.', t: { es: 'suéter', ar: 'سترة صوفية', zh: '毛衣', uk: 'светр', vi: 'áo len', prs: 'جاکت پشمی', ps: 'سویټر', fr: 'pull', pt: 'suéter', tl: 'sweter', ko: '스웨터' } },
+            { w: 'gloves', e: '🧤', s: 'Wear winter gloves to keep your fingers warm.', t: { es: 'guantes', ar: 'قفازات', zh: '手套', uk: 'рукавички', vi: 'găng tay', prs: 'دستکش', ps: 'دستکشې', fr: 'gants', pt: 'luvas', tl: 'guwantes', ko: '장갑' } },
+            { w: 'humid', e: '💧', s: 'Summer afternoons can feel hot and humid.', t: { es: 'húmedo', ar: 'رطب', zh: '潮湿的', uk: 'вологий', vi: 'ẩm ướt', prs: 'مرطوب', ps: 'لوند', fr: 'humide', pt: 'úmido', tl: 'maalinsangan', ko: '습한' } },
+            { w: 'storm', e: '⛈️', s: 'Stay indoors safely during a heavy thunderstorm.', t: { es: 'tormenta', ar: 'عاصفة', zh: '暴风雨', uk: 'шторм', vi: 'cơn bão', prs: 'طوفان', ps: 'توفان', fr: 'tempête', pt: 'tempestade', tl: 'bagyo', ko: '폭풍' } }
+          ]
+        },
+        {
+          id: 'community',
+          icon: '🚌',
+          name: 'Community & Transit',
+          words: [
+            { w: 'station', e: '🚉', s: 'Wait on the platform at the train station.', t: { es: 'estación', ar: 'محطة', zh: '车站', uk: 'станція', vi: 'nhà ga', prs: 'ایستگاه', ps: 'تمځای', fr: 'gare', pt: 'estação', tl: 'istasyon', ko: '역' } },
+            { w: 'bank', e: '🏦', s: 'You can open a savings account at the bank.', t: { es: 'banco', ar: 'بنك', zh: '银行', uk: 'банк', vi: 'ngân hàng', prs: 'بانک', ps: 'بانک', fr: 'banque', pt: 'banco', tl: 'bangko', ko: '은행' } },
+            { w: 'post office', e: '📮', s: 'Buy stamps and mail packages at the post office.', t: { es: 'oficina de correos', ar: 'مكتب البريد', zh: '邮局', uk: 'пошта', vi: 'bưu điện', prs: 'پسته خانه', ps: 'پوسته خانه', fr: 'bureau de poste', pt: 'correios', tl: 'koreo', ko: '우체국' } },
+            { w: 'intersection', e: '🚦', s: 'Turn left at the next traffic light intersection.', t: { es: 'intersección', ar: 'تقاطع طرق', zh: '十字路口', uk: 'перехрестя', vi: 'ngã tư', prs: 'چهارراهی', ps: 'څلور لارې', fr: 'carrefour', pt: 'cruzamento', tl: 'sangandaan', ko: '교차로' } },
+            { w: 'transfer', e: '🎟️', s: 'Ask the driver for a free bus transfer ticket.', t: { es: 'transbordo', ar: 'تذكرة تحويل', zh: '换乘票', uk: 'пересадка', vi: 'vé chuyển tuyến', prs: 'تکت تبدیلی بس', ps: 'د بس بدلولو ټکټ', fr: 'correspondance', pt: 'baldeação', tl: 'lipat-sakay', ko: '환승' } },
+            { w: 'identification', e: '🪪', s: 'Carry photo identification in your wallet.', t: { es: 'identificación', ar: 'بطاقة هوية', zh: '身份证件', uk: 'посвідчення особи', vi: 'giấy tờ tùy thân', prs: 'تذکره / کارت هویت', ps: 'پیژندپاڼه', fr: 'pièce d’identité', pt: 'identificação', tl: 'pagkakakilanlan', ko: '신분증' } },
+            { w: 'community center', e: '🏛️', s: 'Free English classes meet at the community center.', t: { es: 'centro comunitario', ar: 'مركز مجتمعي', zh: '社区中心', uk: 'громадський центр', vi: 'trung tâm cộng đồng', prs: 'مرکز اجتماعی', ps: 'ټولنیز مرکز', fr: 'centre communautaire', pt: 'centro comunitário', tl: 'sentro ng komunidad', ko: '커뮤니티 센터' } },
+            { w: 'sidewalk', e: '🚶', s: 'Always walk safely on the sidewalk, not the street.', t: { es: 'acera', ar: 'رصيف', zh: '人行道', uk: 'тротуар', vi: 'vỉa hè', prs: 'پیاده رو', ps: 'پلی لاره', fr: 'trottoir', pt: 'calçada', tl: 'bangketa', ko: '인도' } }
+          ]
+        },
+        {
+          id: 'time_money',
+          icon: '💵',
+          name: 'Time, Money & Numbers',
+          words: [
+            { w: 'morning', e: '🌅', s: 'First period begins at eight in the morning.', t: { es: 'mañana', ar: 'صباح', zh: '早晨', uk: 'ранок', vi: 'buổi sáng', prs: 'صبح', ps: 'سهار', fr: 'matin', pt: 'manhã', tl: 'umaga', ko: '아침' } },
+            { w: 'afternoon', e: '🌇', s: 'After-school tutoring meets every Tuesday afternoon.', t: { es: 'tarde', ar: 'بعد الظهر', zh: '下午', uk: 'день / після обіду', vi: 'buổi chiều', prs: 'بعد از ظهر', ps: 'ماسپښین', fr: 'après-midi', pt: 'tarde', tl: 'hapon', ko: '오후' } },
+            { w: 'deadline', e: '⏳', s: 'Please turn in your essay before the Friday deadline.', t: { es: 'fecha límite', ar: 'موعد نهائي', zh: '截止日期', uk: 'кінцевий термін', vi: 'hạn chót', prs: 'ضرب الاجل', ps: 'وروستۍ نېټه', fr: 'date limite', pt: 'prazo final', tl: 'huling araw', ko: '마감일' } },
+            { w: 'dollar', e: '💵', s: 'A bottle of water costs one dollar at the snack bar.', t: { es: 'dólar', ar: 'دولار', zh: '美元', uk: 'долар', vi: 'đô la', prs: 'دالر', ps: 'ډالر', fr: 'dollar', pt: 'dólar', tl: 'dolyar', ko: '달러' } },
+            { w: 'change', e: '🪙', s: 'Count your coins and change at the cash register.', t: { es: 'cambio', ar: 'باقي النقود', zh: '零钱', uk: 'решта', vi: 'tiền thừa', prs: 'بقیه پول', ps: 'پاتې پیسې', fr: 'monnaie', pt: 'troco', tl: 'sukli', ko: '거스름돈' } },
+            { w: 'discount', e: '🏷️', s: 'Students get a ten percent discount with a school ID.', t: { es: 'descuento', ar: 'خصم', zh: '折扣', uk: 'знижка', vi: 'giảm giá', prs: 'تخفیف', ps: 'تخفیف', fr: 'remise', pt: 'desconto', tl: 'diskwento', ko: '할인' } },
+            { w: 'total', e: '🧾', s: 'The total price includes sales tax at checkout.', t: { es: 'total', ar: 'المجموع', zh: '总计', uk: 'загальна сума', vi: 'tổng cộng', prs: 'مجموعه', ps: 'ټولټال', fr: 'total', pt: 'total', tl: 'kabuuan', ko: '합계' } },
+            { w: 'calendar', e: '📆', s: 'Mark the holiday on your wall calendar.', t: { es: 'calendario', ar: 'تقويم', zh: '日历', uk: 'календар', vi: 'lịch', prs: 'جنتری', ps: 'جنتري', fr: 'calendrier', pt: 'calendário', tl: 'kalendaryo', ko: '달력' } }
+          ]
+        },
+        {
+          id: 'work',
+          icon: '💼',
+          name: 'Work, Jobs & Careers',
+          words: [
+            { w: 'resume', e: '📄', s: 'List your skills and experience on your resume.', t: { es: 'currículum', ar: 'سيرة ذاتية', zh: '简历', uk: 'резюме', vi: 'sơ yếu lý lịch', prs: 'خلص سوانح', ps: 'کاري سوانح', fr: 'CV', pt: 'currículo', tl: 'resume', ko: '이력서' } },
+            { w: 'interview', e: '🤝', s: 'Arrive ten minutes early for your job interview.', t: { es: 'entrevista', ar: 'مقابلة عمل', zh: '面试', uk: 'співбесіда', vi: 'phỏng vấn', prs: 'مصاحبه کاری', ps: 'مرکه', fr: 'entretien', pt: 'entrevista', tl: 'panayam', ko: '면접' } },
+            { w: 'manager', e: '🧑‍💼', s: 'Ask the store manager if you have a question about hours.', t: { es: 'gerente', ar: 'مدير', zh: '经理', uk: 'менеджер', vi: 'quản lý', prs: 'مدیر', ps: 'مدیر', fr: 'gérant', pt: 'gerente', tl: 'tagapamahala', ko: '매니저' } },
+            { w: 'coworker', e: '👥', s: 'My coworker showed me how to use the register.', t: { es: 'compañero de trabajo', ar: 'زميل عمل', zh: '同事', uk: 'колега', vi: 'đồng nghiệp', prs: 'همکار', ps: 'همکار', fr: 'collègue', pt: 'colega de trabalho', tl: 'katrabaho', ko: '동료' } },
+            { w: 'paycheck', e: '💳', s: 'Workers receive a paycheck every two weeks.', t: { es: 'cheque de pago', ar: 'راتب', zh: '薪水', uk: 'зарплата', vi: 'tiền lương', prs: 'معاش', ps: 'معاش', fr: 'paie', pt: 'salário', tl: 'suweldo', ko: '급여' } },
+            { w: 'uniform', e: '👕', s: 'Employees wear a clean blue uniform at work.', t: { es: 'uniforme', ar: 'زي موحد', zh: '制服', uk: 'уніформа', vi: 'đồng phục', prs: 'یونیفورم', ps: 'یونیفورم', fr: 'uniforme', pt: 'uniforme', tl: 'uniporme', ko: '유니폼' } },
+            { w: 'shift', e: '⏰', s: 'Her afternoon shift starts at four o’clock.', t: { es: 'turno', ar: 'وردية عمل', zh: '班次', uk: 'робоча зміна', vi: 'ca làm việc', prs: 'نوبت کاری', ps: 'کاري وخت', fr: 'quart de travail', pt: 'turno', tl: 'shift', ko: '근무 교대' } },
+            { w: 'volunteer', e: '🌟', s: 'High school students volunteer at the food bank.', t: { es: 'voluntario', ar: 'متطوع', zh: '志愿者', uk: 'волонтер', vi: 'tình nguyện viên', prs: 'داوطلب', ps: 'رضاکار', fr: 'bénévole', pt: 'voluntário', tl: 'boluntaryo', ko: '자원봉사자' } }
+          ]
+        },
+        {
+          id: 'technology',
+          icon: '💻',
+          name: 'Technology & Digital Literacy',
+          words: [
+            { w: 'computer', e: '💻', s: 'Log into the classroom computer to check assignments.', t: { es: 'computadora', ar: 'حاسوب', zh: '电脑', uk: 'комп’ютер', vi: 'máy tính', prs: 'کمپیوتر', ps: 'کمپیوټر', fr: 'ordinateur', pt: 'computador', tl: 'kompyuter', ko: '컴퓨터' } },
+            { w: 'password', e: '🔒', s: 'Never share your private account password with strangers.', t: { es: 'contraseña', ar: 'كلمة المرور', zh: '密码', uk: 'пароль', vi: 'mật khẩu', prs: 'رمز عبور', ps: 'پټنوم', fr: 'mot de passe', pt: 'senha', tl: 'password', ko: '비밀번호' } },
+            { w: 'internet', e: '🌐', s: 'Connect to the school Wi-Fi to use the internet.', t: { es: 'internet', ar: 'إنترنت', zh: '互联网', uk: 'інтернет', vi: 'mạng internet', prs: 'انترنت', ps: 'انټرنیټ', fr: 'internet', pt: 'internet', tl: 'internet', ko: '인터넷' } },
+            { w: 'email', e: '📧', s: 'Send an email to your teacher if you are absent.', t: { es: 'correo electrónico', ar: 'بريد إلكتروني', zh: '电子邮件', uk: 'електронна пошта', vi: 'thư điện tử', prs: 'ایمیل', ps: 'بریښنالیک', fr: 'e-mail', pt: 'e-mail', tl: 'email', ko: '이메일' } },
+            { w: 'keyboard', e: '⌨️', s: 'Type your paragraph carefully on the keyboard.', t: { es: 'teclado', ar: 'لوحة المفاتيح', zh: '键盘', uk: 'клавіатура', vi: 'bàn phím', prs: 'کیبورد', ps: 'کیبورډ', fr: 'clavier', pt: 'teclado', tl: 'keyboard', ko: '키보드' } },
+            { w: 'charger', e: '🔌', s: 'Plug in your laptop charger when the battery is low.', t: { es: 'cargador', ar: 'شاحن', zh: '充电器', uk: 'зарядний пристрій', vi: 'bộ sạc', prs: 'چارجر', ps: 'چارجر', fr: 'chargeur', pt: 'carregador', tl: 'charger', ko: '충전기' } },
+            { w: 'website', e: '🖥️', s: 'Open the school website to read daily announcements.', t: { es: 'sitio web', ar: 'موقع إلكتروني', zh: '网站', uk: 'вебсайт', vi: 'trang web', prs: 'ویب سایت', ps: 'ویب پاڼه', fr: 'site web', pt: 'site', tl: 'website', ko: '웹사이트' } },
+            { w: 'headphones', e: '🎧', s: 'Wear headphones when listening to audio in class.', t: { es: 'audífonos', ar: 'سماعات الرأس', zh: '耳机', uk: 'навушники', vi: 'tai nghe', prs: 'گوشکی', ps: 'غوږۍ', fr: 'écouteurs', pt: 'fones de ouvido', tl: 'headphone', ko: '헤드폰' } }
+          ]
+        },
+        {
+          id: 'safety_civics',
+          icon: '🛡️',
+          name: 'Safety, Rules & Civics',
+          words: [
+            { w: 'crosswalk', e: '🚸', s: 'Wait for the walk signal before entering the crosswalk.', t: { es: 'cruce peatonal', ar: 'ممر المشاة', zh: '人行横道', uk: 'пішохідний перехід', vi: 'vạch qua đường', prs: 'خط عابر پیاده', ps: 'د پلي تګ لاره', fr: 'passage piéton', pt: 'faixa de pedestres', tl: 'tawiran', ko: '횡단보도' } },
+            { w: 'exit', e: '🚪', s: 'Follow the green exit sign during a fire drill.', t: { es: 'salida', ar: 'مخرج', zh: '出口', uk: 'вихід', vi: 'lối ra', prs: 'خروجی', ps: 'وتلو لاره', fr: 'sortie', pt: 'saída', tl: 'labasan', ko: '출구' } },
+            { w: 'warning', e: '⚠️', s: 'Read the warning sign before entering the construction area.', t: { es: 'advertencia', ar: 'تحذير', zh: '警告', uk: 'попередження', vi: 'cảnh báo', prs: 'هشدار', ps: 'خبرداری', fr: 'avertissement', pt: 'aviso', tl: 'babala', ko: '경고' } },
+            { w: 'permission', e: '📋', s: 'A parent must sign the field trip permission form.', t: { es: 'permiso', ar: 'إذن', zh: '许可', uk: 'дозвіл', vi: 'sự cho phép', prs: 'اجازه', ps: 'اجازه', fr: 'autorisation', pt: 'permissão', tl: 'pahintulot', ko: '허가' } },
+            { w: 'signature', e: '✍️', s: 'Write your full signature at the bottom of the document.', t: { es: 'firma', ar: 'توقيع', zh: '签名', uk: 'підпис', vi: 'chữ ký', prs: 'امضا', ps: 'لاسليك', fr: 'signature', pt: 'assinatura', tl: 'pirma', ko: '서명' } },
+            { w: 'law', e: '⚖️', s: 'Wearing a seatbelt in the car is the law.', t: { es: 'ley', ar: 'قانون', zh: '法律', uk: 'закон', vi: 'luật pháp', prs: 'قانون', ps: 'قانون', fr: 'loi', pt: 'lei', tl: 'batas', ko: '법' } },
+            { w: 'library card', e: '🪪', s: 'Use your free library card to borrow books and laptops.', t: { es: 'tarjeta de biblioteca', ar: 'بطاقة المكتبة', zh: '借书证', uk: 'читацький квиток', vi: 'thẻ thư viện', prs: 'کارت کتابخانه', ps: 'د کتابتون کارت', fr: 'carte de bibliothèque', pt: 'cartão da biblioteca', tl: 'library card', ko: '도서관 카드' } },
+            { w: 'recycle', e: '♻️', s: 'Put clean paper and plastic bottles in the recycle bin.', t: { es: 'reciclar', ar: 'إعادة التدوير', zh: '回收', uk: 'переробляти', vi: 'tái chế', prs: 'بازیافت', ps: 'بیا کارول', fr: 'recycler', pt: 'reciclar', tl: 'i-recycle', ko: '재활용하다' } }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'ell_picture_dict_v1';
+    let state = {
+      level: 'kids',
+      lang: 'en',
+      speed: 1.0,
+      categoryIdx: 0,
+      mode: 'explore',
+      stars: 0,
+      mastered: {},
+      quizScores: {}, // key: `${level}:${catIdOrMixed}` -> { correct, total, pct }
+      studentSentences: [], // [{ word, sentence, level, date }]
+      studentName: '',
+      customSet: null
+    };
+
+    let quizState = {
+      target: null,
+      options: [],
+      answered: false
+    };
+
+    let spellState = {
+      wordIdx: 0,
+      letters: [],
+      chosenIndices: [],
+      solved: false
+    };
+
+    let assessState = {
+      scope: 'category',
+      questions: [],
+      qIdx: 0,
+      correctCount: 0,
+      answeredCurrent: false,
+      sentenceTargets: [],
+      sentIdx: 0,
+      sentPassedCurrent: false,
+      sentCompletedCount: 0
+    };
+
+    // =========================================================================
+    // 3. INITIALIZATION & URL PARAMETERS (?level=, ?lang=, ?c=)
+    // =========================================================================
+    function init() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved) {
+          state = {
+            ...state,
+            ...saved,
+            quizScores: saved.quizScores || {},
+            studentSentences: Array.isArray(saved.studentSentences) ? saved.studentSentences : [],
+            customSet: null
+          };
+        }
+      } catch (e) {}
+
+      const params = new URLSearchParams(window.location.search);
+      const urlLevel = params.get('level');
+      const urlLang = params.get('lang');
+      const customParam = params.get('c');
+
+      if (urlLevel === 'kids' || urlLevel === 'older') {
+        state.level = urlLevel;
+      }
+      if (urlLang) {
+        state.lang = urlLang;
+      }
+      if (customParam) {
+        parseCustomParam(customParam);
+      }
+
+      document.getElementById('lang-select').value = state.lang;
+      document.getElementById('student-name-input').value = state.studentName || '';
+
+      applyLevelUI();
+      applySpeedUI();
+      renderAll();
+    }
+
+    function saveState() {
+      try {
+        const toSave = {
+          level: state.level,
+          lang: state.lang,
+          speed: state.speed,
+          stars: state.stars,
+          mastered: state.mastered,
+          quizScores: state.quizScores,
+          studentSentences: state.studentSentences,
+          studentName: state.studentName
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {}
+    }
+
+    function parseCustomParam(encoded) {
+      try {
+        const decoded = decodeURIComponent(escape(atob(encoded)));
+        const payload = JSON.parse(decoded);
+        if (payload && Array.isArray(payload.words) && payload.words.length > 0) {
+          state.customSet = {
+            id: 'custom',
+            icon: '👩‍🏫',
+            name: payload.title || 'Teacher Custom Words',
+            words: payload.words.map(item => ({
+              w: item.w,
+              e: item.e || '📘',
+              s: item.s || `Practice the word ${item.w}.`,
+              t: {}
+            }))
+          };
+          if (payload.level === 'kids' || payload.level === 'older') {
+            state.level = payload.level;
+          }
+          document.getElementById('custom-banner').classList.remove('hidden');
+          document.getElementById('custom-banner-title').textContent = state.customSet.name;
+        }
+      } catch (e) {
+        showToast('Could not load custom class link.');
+      }
+    }
+
+    function clearCustomMode() {
+      state.customSet = null;
+      state.categoryIdx = 0;
+      document.getElementById('custom-banner').classList.add('hidden');
+      const cleanUrl = window.location.pathname + `?level=${state.level}&lang=${state.lang}`;
+      window.history.replaceState({}, '', cleanUrl);
+      renderAll();
+    }
+
+    // =========================================================================
+    // 4. WEB SPEECH SYNTHESIS & MICROPHONE RECOGNITION
+    // =========================================================================
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech audio is not supported in this browser.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = state.speed;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function startSpeechCheck() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const resultBox = document.getElementById('speech-result');
+      const micBtnLabel = document.getElementById('mic-btn-label');
+
+      if (!SpeechRec) {
+        resultBox.classList.remove('hidden');
+        resultBox.innerHTML = '⚠️ Microphone recognition works best in Chrome or Edge on a live HTTPS page. You can still use Option B (Letter Tiles) below!';
+        return;
+      }
+
+      const cat = getCurrentCategory();
+      const targetObj = cat.words[spellState.wordIdx];
+      const recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 3;
+
+      micBtnLabel.textContent = 'Listening...';
+      resultBox.classList.remove('hidden');
+      resultBox.textContent = '🎙️ Speak clearly now...';
+
+      recognition.onresult = (event) => {
+        micBtnLabel.textContent = 'Speak Word';
+        const transcripts = [];
+        for (let i = 0; i < event.results[0].length; i++) {
+          transcripts.push(event.results[0][i].transcript.trim().toLowerCase());
+        }
+        const targetLower = targetObj.w.toLowerCase();
+        const matched = transcripts.some(t => t === targetLower || t.includes(targetLower));
+
+        if (matched) {
+          resultBox.innerHTML = `✅ Great pronunciation! You said: <strong>"${transcripts[0]}"</strong> (+1 ⭐)`;
+          awardStarAndMastery(cat.id, targetObj.w);
+        } else {
+          resultBox.innerHTML = `🔄 Heard: <strong>"${transcripts[0]}"</strong>. Target word: <strong>"${targetObj.w}"</strong> — tap 🔊 and try again!`;
+        }
+      };
+
+      recognition.onerror = () => {
+        micBtnLabel.textContent = 'Speak Word';
+        resultBox.textContent = '⚠️ Could not hear audio. Check microphone permissions or use Option B below.';
+      };
+
+      recognition.onend = () => {
+        micBtnLabel.textContent = 'Speak Word';
+      };
+
+      recognition.start();
+    }
+
+    // =========================================================================
+    // 5. UI SETTERS & HELPERS
+    // =========================================================================
+    function getCategories() {
+      if (state.customSet) return [state.customSet];
+      return VOCAB_DATA[state.level];
+    }
+
+    function getCurrentCategory() {
+      const cats = getCategories();
+      if (state.categoryIdx >= cats.length) state.categoryIdx = 0;
+      return cats[state.categoryIdx];
+    }
+
+    function getTranslation(wordObj) {
+      if (state.lang === 'en' || !wordObj.t || !wordObj.t[state.lang]) return '';
+      return wordObj.t[state.lang];
+    }
+
+    function isRTL() {
+      return RTL_LANGS.includes(state.lang);
+    }
+
+    function setLevel(lvl) {
+      state.level = lvl;
+      state.categoryIdx = 0;
+      spellState.wordIdx = 0;
+      saveState();
+      applyLevelUI();
+      renderAll();
+    }
+
+    function applyLevelUI() {
+      const kidsBtn = document.getElementById('btn-level-kids');
+      const olderBtn = document.getElementById('btn-level-older');
+      if (state.level === 'kids') {
+        document.body.classList.add('level-kids');
+        kidsBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow-xs';
+        olderBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100';
+      } else {
+        document.body.classList.remove('level-kids');
+        olderBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-xs';
+        kidsBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100';
+      }
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      renderAll();
+    }
+
+    function setSpeed(spd) {
+      state.speed = spd;
+      saveState();
+      applySpeedUI();
+      showToast(spd === 0.75 ? '🐢 Slow & Clear speed (0.75x)' : '🐇 Normal speed (1.0x)');
+    }
+
+    function applySpeedUI() {
+      const slowBtn = document.getElementById('btn-speed-slow');
+      const normBtn = document.getElementById('btn-speed-normal');
+      if (state.speed === 0.75) {
+        slowBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-sky-600 text-white';
+        normBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100';
+      } else {
+        normBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-sky-600 text-white';
+        slowBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100';
+      }
+    }
+
+    function selectCategory(idx) {
+      state.categoryIdx = idx;
+      spellState.wordIdx = 0;
+      renderAll();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      ['explore', 'quiz', 'spell', 'assess'].forEach(m => {
+        const btn = document.getElementById(`mode-btn-${m}`);
+        const view = document.getElementById(`view-${m}`);
+        if (m === mode) {
+          btn.className = 'flex flex-col sm:flex-row items-center justify-center gap-1.5 py-3 px-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-sm';
+          view.classList.remove('hidden');
+        } else {
+          btn.className = 'flex flex-col sm:flex-row items-center justify-center gap-1.5 py-3 px-3 rounded-2xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100';
+          view.classList.add('hidden');
+        }
+      });
+
+      if (mode === 'quiz') setupQuizRound();
+      if (mode === 'spell') setupSpellWord();
+      if (mode === 'assess') startAssessment(assessState.scope || 'category');
+    }
+
+    function isWordMastered(catId, word) {
+      return !!state.mastered[`${state.level}:${catId}:${word}`];
+    }
+
+    function awardStarAndMastery(catId, word) {
+      const key = `${state.level}:${catId}:${word}`;
+      state.stars += 1;
+      if (!state.mastered[key]) {
+        state.mastered[key] = true;
+      }
+      saveState();
+      updateHeaderStats();
+      renderCategories();
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('star-count').textContent = state.stars;
+      const cat = getCurrentCategory();
+      const count = cat.words.filter(item => isWordMastered(cat.id, item.w)).length;
+      document.getElementById('category-mastery-badge').textContent = `${count} / ${cat.words.length} Mastered`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    // =========================================================================
+    // 6. RENDERING: CATEGORIES & MODE 1 (EXPLORE & LISTEN)
+    // =========================================================================
+    function renderAll() {
+      updateHeaderStats();
+      renderCategories();
+      renderExploreGrid();
+      setMode(state.mode);
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('category-tabs');
+      const cats = getCategories();
+      container.innerHTML = cats.map((cat, idx) => {
+        const active = idx === state.categoryIdx;
+        const masteredCount = cat.words.filter(item => isWordMastered(cat.id, item.w)).length;
+        return `
+          <button onclick="selectCategory(${idx})"
+            class="tile-pop text-left rounded-3xl p-3.5 border transition ${
+              active
+                ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+                : 'bg-white text-slate-800 border-slate-200 hover:border-amber-400 shadow-xs'
+            }">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-2xl">${cat.icon}</span>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+                active ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-600'
+              }">${masteredCount}/${cat.words.length}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-extrabold leading-snug">${cat.name}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderExploreGrid() {
+      const cat = getCurrentCategory();
+      const grid = document.getElementById('explore-grid');
+      const dirAttr = isRTL() ? 'dir="rtl"' : 'dir="ltr"';
+
+      grid.innerHTML = cat.words.map((item, i) => {
+        const trans = getTranslation(item);
+        const mastered = isWordMastered(cat.id, item.w);
+        return `
+          <article class="bg-white rounded-3xl border ${mastered ? 'border-emerald-300' : 'border-slate-200/90'} p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-400">#${i + 1}</span>
+                ${mastered ? '<span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">⭐ Mastered</span>' : ''}
+              </div>
+
+              <!-- Big Visual Emoji -->
+              <div onclick="speakText('${escapeQuotes(item.w)}')" class="cursor-pointer rounded-2xl bg-[#FAF8F5] py-5 text-center text-6xl sm:text-7xl select-none hover:bg-amber-50 transition mb-3">
+                ${item.e}
+              </div>
+
+              <!-- English Word & Optional Translation -->
+              <div class="text-center mb-3">
+                <h3 class="${state.level === 'kids' ? 'text-2xl' : 'text-xl'} font-black text-slate-900 tracking-tight">${item.w}</h3>
+                ${trans ? `<p ${dirAttr} class="text-sm font-bold text-sky-700 mt-0.5">${trans}</p>` : ''}
+              </div>
+
+              <!-- Example Sentence -->
+              <p class="text-xs sm:text-sm text-slate-600 bg-slate-50 rounded-2xl p-3 leading-relaxed mb-4">
+                “${item.s}”
+              </p>
+            </div>
+
+            <!-- Audio Action Buttons -->
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="speakText('${escapeQuotes(item.w)}')" class="tile-pop flex items-center justify-center gap-1.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white py-2.5 px-2 text-xs font-extrabold shadow-xs">
+                <span>🔊</span>
+                <span>Word</span>
+              </button>
+              <button onclick="speakText('${escapeQuotes(item.s)}')" class="tile-pop flex items-center justify-center gap-1.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 py-2.5 px-2 text-xs font-extrabold">
+                <span>💬</span>
+                <span>Sentence</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeQuotes(str) {
+      return str.replace(/'/g, "\\'");
+    }
+
+    // =========================================================================
+    // 7. MODE 2: LISTEN & FIND QUIZ
+    // =========================================================================
+    function setupQuizRound() {
+      const cat = getCurrentCategory();
+      const pool = [...cat.words];
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      const distractors = pool.filter(w => w.w !== target.w).sort(() => Math.random() - 0.5).slice(0, 3);
+      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+      quizState = { target, options, answered: false };
+
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      const hintText = document.getElementById('quiz-hint-text');
+      const hintBtn = document.getElementById('quiz-reveal-hint-btn');
+      const trans = getTranslation(target);
+
+      hintText.classList.add('hidden');
+      if (trans) {
+        hintBtn.classList.remove('hidden');
+        hintText.textContent = trans;
+        hintText.setAttribute('dir', isRTL() ? 'rtl' : 'ltr');
+      } else {
+        hintBtn.classList.add('hidden');
+      }
+
+      const container = document.getElementById('quiz-options');
+      container.innerHTML = options.map((opt, idx) => `
+        <button onclick="handleQuizChoice(${idx})" id="quiz-opt-${idx}"
+          class="tile-pop rounded-3xl border-2 border-slate-200 bg-[#FAF8F5] hover:border-sky-400 p-5 text-center transition flex flex-col items-center justify-center gap-2">
+          <span class="text-6xl sm:text-7xl select-none">${opt.e}</span>
+          <span class="quiz-label hidden text-base font-extrabold text-slate-800">${opt.w}</span>
+        </button>
+      `).join('');
+
+      setTimeout(() => speakText(target.w), 250);
+    }
+
+    function playQuizPrompt(useSentence) {
+      if (!quizState.target) return;
+      speakText(useSentence ? quizState.target.s : quizState.target.w);
+    }
+
+    function revealQuizHint() {
+      document.getElementById('quiz-reveal-hint-btn').classList.add('hidden');
+      document.getElementById('quiz-hint-text').classList.remove('hidden');
+    }
+
+    function handleQuizChoice(idx) {
+      if (quizState.answered) return;
+      const chosen = quizState.options[idx];
+      const btn = document.getElementById(`quiz-opt-${idx}`);
+      const fb = document.getElementById('quiz-feedback');
+      const cat = getCurrentCategory();
+
+      if (chosen.w === quizState.target.w) {
+        quizState.answered = true;
+        btn.classList.remove('border-slate-200', 'bg-[#FAF8F5]');
+        btn.classList.add('border-emerald-500', 'bg-emerald-50');
+        document.querySelectorAll('.quiz-label').forEach(el => el.classList.remove('hidden'));
+
+        awardStarAndMastery(cat.id, chosen.w);
+        speakText(`Correct! ${chosen.w}`);
+
+        fb.className = 'mt-5 rounded-2xl p-4 text-center font-extrabold text-sm bg-emerald-100 text-emerald-950 flex flex-wrap items-center justify-between gap-3';
+        fb.innerHTML = `
+          <span>🎉 Yes! "${chosen.w}" — +1 ⭐ Earned!</span>
+          <button onclick="setupQuizRound()" class="rounded-xl bg-emerald-700 text-white px-4 py-2 text-xs font-extrabold hover:bg-emerald-800">Next Word →</button>
+        `;
+        fb.classList.remove('hidden');
+      } else {
+        btn.classList.remove('border-slate-200');
+        btn.classList.add('border-rose-400', 'bg-rose-50');
+        speakText(`Try again. That is ${chosen.w}`);
+        fb.className = 'mt-5 rounded-2xl p-3 text-center font-bold text-xs bg-rose-100 text-rose-900';
+        fb.textContent = `Not quite — that picture is "${chosen.w}". Tap 🔊 Hear Word and try again!`;
+        fb.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 8. MODE 3: SAY & SPELL LETTER TILES
+    // =========================================================================
+    function setupSpellWord() {
+      const cat = getCurrentCategory();
+      if (spellState.wordIdx >= cat.words.length) spellState.wordIdx = 0;
+      const targetObj = cat.words[spellState.wordIdx];
+
+      document.getElementById('spell-counter').textContent = `Word ${spellState.wordIdx + 1} of ${cat.words.length}`;
+      document.getElementById('spell-emoji').textContent = targetObj.e;
+
+      const transEl = document.getElementById('spell-translation');
+      const trans = getTranslation(targetObj);
+      transEl.textContent = trans;
+      transEl.setAttribute('dir', isRTL() ? 'rtl' : 'ltr');
+
+      const regex = new RegExp(`\\b${targetObj.w}\\b`, 'gi');
+      const masked = targetObj.s.replace(regex, '_____');
+      document.getElementById('spell-sentence-masked').textContent = `“${masked}”`;
+
+      document.getElementById('speech-result').classList.add('hidden');
+      document.getElementById('spell-feedback').classList.add('hidden');
+
+      const chars = targetObj.w.split('');
+      const shuffled = chars.map((ch, idx) => ({ ch, idx })).sort(() => Math.random() - 0.5);
+
+      spellState.letters = shuffled;
+      spellState.chosenIndices = [];
+      spellState.solved = false;
+
+      renderSpellTiles();
+    }
+
+    function prevSpellWord() {
+      const len = getCurrentCategory().words.length;
+      spellState.wordIdx = (spellState.wordIdx - 1 + len) % len;
+      setupSpellWord();
+    }
+
+    function nextSpellWord() {
+      const len = getCurrentCategory().words.length;
+      spellState.wordIdx = (spellState.wordIdx + 1) % len;
+      setupSpellWord();
+    }
+
+    function speakCurrentSpellWord() {
+      const targetObj = getCurrentCategory().words[spellState.wordIdx];
+      speakText(targetObj.w);
+    }
+
+    function speakCurrentSpellSentence() {
+      const targetObj = getCurrentCategory().words[spellState.wordIdx];
+      speakText(targetObj.s);
+    }
+
+    function renderSpellTiles() {
+      const targetWord = getCurrentCategory().words[spellState.wordIdx].w;
+      const slotsEl = document.getElementById('spell-slots');
+      const poolEl = document.getElementById('spell-pool');
+
+      let slotsHTML = '';
+      for (let i = 0; i < targetWord.length; i++) {
+        const chosenPoolIdx = spellState.chosenIndices[i];
+        if (chosenPoolIdx !== undefined) {
+          const letterObj = spellState.letters[chosenPoolIdx];
+          const displayChar = letterObj.ch === ' ' ? '␣' : letterObj.ch;
+          slotsHTML += `
+            <button onclick="removeSpellTile(${i})" class="w-10 h-11 sm:w-11 sm:h-12 rounded-xl bg-sky-600 text-white font-black text-lg shadow-xs hover:bg-sky-700">
+              ${displayChar}
+            </button>
+          `;
+        } else {
+          slotsHTML += `<div class="w-10 h-11 sm:w-11 sm:h-12 rounded-xl border-2 border-slate-200 bg-slate-50"></div>`;
+        }
+      }
+      slotsEl.innerHTML = slotsHTML;
+
+      poolEl.innerHTML = spellState.letters.map((item, poolIdx) => {
+        const used = spellState.chosenIndices.includes(poolIdx);
+        const displayChar = item.ch === ' ' ? '␣' : item.ch;
+        return `
+          <button onclick="pickSpellTile(${poolIdx})" ${used ? 'disabled' : ''}
+            class="tile-pop w-11 h-12 rounded-xl font-black text-lg border transition ${
+              used
+                ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-default'
+                : 'bg-white text-slate-900 border-slate-300 hover:border-amber-400 shadow-xs'
+            }">
+            ${displayChar}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function pickSpellTile(poolIdx) {
+      if (spellState.solved || spellState.chosenIndices.includes(poolIdx)) return;
+      spellState.chosenIndices.push(poolIdx);
+      renderSpellTiles();
+      checkSpellCompletion();
+    }
+
+    function removeSpellTile(slotPos) {
+      if (spellState.solved) return;
+      spellState.chosenIndices.splice(slotPos, 1);
+      document.getElementById('spell-feedback').classList.add('hidden');
+      renderSpellTiles();
+    }
+
+    function resetSpellTiles() {
+      spellState.chosenIndices = [];
+      spellState.solved = false;
+      document.getElementById('spell-feedback').classList.add('hidden');
+      renderSpellTiles();
+    }
+
+    function giveSpellHint() {
+      if (spellState.solved) return;
+      const targetWord = getCurrentCategory().words[spellState.wordIdx].w;
+      const nextPos = spellState.chosenIndices.length;
+      if (nextPos >= targetWord.length) return;
+      const neededChar = targetWord[nextPos];
+      const matchingPoolIdx = spellState.letters.findIndex(
+        (item, idx) => item.ch === neededChar && !spellState.chosenIndices.includes(idx)
+      );
+      if (matchingPoolIdx !== -1) {
+        pickSpellTile(matchingPoolIdx);
+      }
+    }
+
+    function checkSpellCompletion() {
+      const cat = getCurrentCategory();
+      const targetObj = cat.words[spellState.wordIdx];
+      if (spellState.chosenIndices.length < targetObj.w.length) return;
+
+      const built = spellState.chosenIndices.map(i => spellState.letters[i].ch).join('');
+      const fb = document.getElementById('spell-feedback');
+
+      if (built.toLowerCase() === targetObj.w.toLowerCase()) {
+        spellState.solved = true;
+        awardStarAndMastery(cat.id, targetObj.w);
+        speakText(targetObj.w);
+        fb.className = 'mt-4 rounded-xl p-3 text-center text-sm font-extrabold bg-emerald-100 text-emerald-950 flex items-center justify-between gap-2';
+        fb.innerHTML = `
+          <span>⭐ Excellent spelling: "${targetObj.w}"! (+1 ⭐)</span>
+          <button onclick="nextSpellWord()" class="rounded-xl bg-emerald-700 text-white px-3.5 py-1.5 text-xs font-extrabold">Next Word →</button>
+        `;
+        fb.classList.remove('hidden');
+      } else {
+        fb.className = 'mt-4 rounded-xl p-3 text-center text-xs font-bold bg-rose-100 text-rose-900';
+        fb.textContent = `You spelled "${built}". Tap any blue letter above to fix it!`;
+        fb.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 8B. MODE 4: GRADED WORD QUIZ & SENTENCE CHECK (TYPE OR SPEAK)
+    // =========================================================================
+    function startAssessment(scope) {
+      assessState.scope = scope;
+      const catBtn = document.getElementById('assess-scope-cat');
+      const mixBtn = document.getElementById('assess-scope-mixed');
+
+      if (scope === 'category') {
+        catBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-xs';
+        mixBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200';
+      } else {
+        mixBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-xs';
+        catBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200';
+      }
+
+      const cats = getCategories();
+      const allWordsPool = cats.flatMap(c => c.words.map(w => ({ ...w, catId: c.id })));
+      let selectedWords = [];
+
+      if (scope === 'mixed' && allWordsPool.length >= 10) {
+        selectedWords = [...allWordsPool].sort(() => Math.random() - 0.5).slice(0, 10);
+      } else {
+        const curCat = getCurrentCategory();
+        selectedWords = curCat.words.map(w => ({ ...w, catId: curCat.id })).sort(() => Math.random() - 0.5);
+      }
+
+      // Build alternating Picture-to-Word and Cloze Context questions
+      const questions = selectedWords.map((wordObj, idx) => {
+        const distractors = allWordsPool
+          .filter(item => item.w !== wordObj.w)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3);
+        const options = [wordObj, ...distractors].sort(() => Math.random() - 0.5);
+        return {
+          type: idx % 2 === 0 ? 'picture' : 'cloze',
+          target: wordObj,
+          options
+        };
+      });
+
+      // Pick 3 featured words from the quiz for the Sentence Writing/Speaking Challenge
+      const sentenceTargets = [...selectedWords].sort(() => Math.random() - 0.5).slice(0, 3);
+
+      assessState = {
+        scope,
+        questions,
+        qIdx: 0,
+        correctCount: 0,
+        answeredCurrent: false,
+        sentenceTargets,
+        sentIdx: 0,
+        sentPassedCurrent: false,
+        sentCompletedCount: 0
+      };
+
+      document.getElementById('assess-part-a').classList.remove('hidden');
+      document.getElementById('assess-part-b').classList.add('hidden');
+      document.getElementById('assess-summary').classList.add('hidden');
+
+      renderAssessQuestion();
+    }
+
+    function renderAssessQuestion() {
+      const q = assessState.questions[assessState.qIdx];
+      const totalQ = assessState.questions.length;
+      const totalSteps = totalQ + assessState.sentenceTargets.length;
+
+      assessState.answeredCurrent = false;
+      document.getElementById('assess-stage-label').textContent = `Part A: Word Quiz — Question ${assessState.qIdx + 1} of ${totalQ}`;
+      document.getElementById('assess-running-score').textContent = `Score: ${assessState.correctCount} / ${assessState.qIdx}`;
+      document.getElementById('assess-progress-bar').style.width = `${Math.round(((assessState.qIdx + 1) / totalSteps) * 100)}%`;
+
+      const typeBadge = document.getElementById('assess-q-type-badge');
+      const emojiEl = document.getElementById('assess-q-emoji');
+      const promptEl = document.getElementById('assess-q-prompt');
+      const transEl = document.getElementById('assess-q-trans');
+
+      emojiEl.textContent = q.target.e;
+      const trans = getTranslation(q.target);
+      transEl.textContent = trans ? `🌐 ${trans}` : '';
+      transEl.setAttribute('dir', isRTL() ? 'rtl' : 'ltr');
+
+      if (q.type === 'picture') {
+        typeBadge.textContent = 'Picture-to-Word Match';
+        promptEl.textContent = 'Choose the English word that matches this picture:';
+      } else {
+        typeBadge.textContent = 'Fill in the Blank';
+        const regex = new RegExp(`\\b${q.target.w}\\b`, 'gi');
+        const clozeSentence = q.target.s.replace(regex, '________');
+        promptEl.textContent = `“${clozeSentence}”`;
+      }
+
+      document.getElementById('assess-a-feedback').classList.add('hidden');
+
+      const optContainer = document.getElementById('assess-options');
+      optContainer.innerHTML = q.options.map((opt, idx) => `
+        <button onclick="handleAssessChoice(${idx})" id="assess-opt-${idx}"
+          class="tile-pop rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 p-4 text-left font-extrabold text-base text-slate-900 flex items-center justify-between transition">
+          <span>${opt.w}</span>
+          <span class="text-xs text-slate-400 font-bold">Tap to select</span>
+        </button>
+      `).join('');
+    }
+
+    function speakAssessPrompt() {
+      const q = assessState.questions[assessState.qIdx];
+      if (!q) return;
+      if (q.type === 'picture') {
+        speakText(q.target.w);
+      } else {
+        const regex = new RegExp(`\\b${q.target.w}\\b`, 'gi');
+        speakText(q.target.s.replace(regex, 'blank'));
+      }
+    }
+
+    function handleAssessChoice(idx) {
+      if (assessState.answeredCurrent) return;
+      assessState.answeredCurrent = true;
+
+      const q = assessState.questions[assessState.qIdx];
+      const chosen = q.options[idx];
+      const isRight = chosen.w === q.target.w;
+
+      q.options.forEach((opt, i) => {
+        const btn = document.getElementById(`assess-opt-${i}`);
+        if (opt.w === q.target.w) {
+          btn.className = 'rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-4 text-left font-extrabold text-base text-emerald-950 flex items-center justify-between';
+          btn.lastElementChild.textContent = '✅ Correct';
+        } else if (i === idx && !isRight) {
+          btn.className = 'rounded-2xl border-2 border-rose-400 bg-rose-50 p-4 text-left font-extrabold text-base text-rose-950 flex items-center justify-between';
+          btn.lastElementChild.textContent = '✕';
+        }
+      });
+
+      if (isRight) {
+        assessState.correctCount += 1;
+        awardStarAndMastery(q.target.catId, q.target.w);
+        speakText(`Correct! ${q.target.w}`);
+      } else {
+        speakText(`The correct word is ${q.target.w}`);
+      }
+
+      document.getElementById('assess-running-score').textContent = `Score: ${assessState.correctCount} / ${assessState.qIdx + 1}`;
+
+      const fb = document.getElementById('assess-a-feedback');
+      const isLastQ = assessState.qIdx >= assessState.questions.length - 1;
+      fb.className = `mt-5 rounded-2xl p-4 text-sm font-extrabold flex flex-wrap items-center justify-between gap-3 ${
+        isRight ? 'bg-emerald-100 text-emerald-950' : 'bg-amber-100 text-amber-950'
+      }`;
+      fb.innerHTML = `
+        <span>${isRight ? `🎉 Great job! “${q.target.s}” (+1 ⭐)` : `💡 Answer: "${q.target.w}" — “${q.target.s}”`}</span>
+        <button onclick="advanceAssessQuestion()" class="rounded-xl bg-slate-900 text-white px-4 py-2 text-xs font-extrabold hover:bg-slate-800">
+          ${isLastQ ? 'Start Sentence Check →' : 'Next Question →'}
+        </button>
+      `;
+      fb.classList.remove('hidden');
+    }
+
+    function advanceAssessQuestion() {
+      if (assessState.qIdx < assessState.questions.length - 1) {
+        assessState.qIdx += 1;
+        renderAssessQuestion();
+      } else {
+        // Save quiz score to state
+        const totalQ = assessState.questions.length;
+        const pct = Math.round((assessState.correctCount / totalQ) * 100);
+        const keyId = assessState.scope === 'mixed' ? 'mixed' : getCurrentCategory().id;
+        const label = assessState.scope === 'mixed' ? '🎲 Mixed Review Quiz' : `${getCurrentCategory().icon} ${getCurrentCategory().name}`;
+        state.quizScores[`${state.level}:${keyId}`] = {
+          label,
+          correct: assessState.correctCount,
+          total: totalQ,
+          pct
+        };
+        saveState();
+
+        // Transition to Part B: Sentence Writing / Speaking Challenge
+        document.getElementById('assess-part-a').classList.add('hidden');
+        document.getElementById('assess-part-b').classList.remove('hidden');
+        renderSentenceChallenge();
+      }
+    }
+
+    function renderSentenceChallenge() {
+      const target = assessState.sentenceTargets[assessState.sentIdx];
+      const totalQ = assessState.questions.length;
+      const totalSteps = totalQ + assessState.sentenceTargets.length;
+      const currentStep = totalQ + assessState.sentIdx + 1;
+
+      assessState.sentPassedCurrent = false;
+      document.getElementById('assess-stage-label').textContent = `Part B: Sentence Check — Word ${assessState.sentIdx + 1} of ${assessState.sentenceTargets.length}`;
+      document.getElementById('assess-progress-bar').style.width = `${Math.round((currentStep / totalSteps) * 100)}%`;
+
+      document.getElementById('sent-emoji').textContent = target.e;
+      document.getElementById('sent-target-word').textContent = target.w;
+      const trans = getTranslation(target);
+      const transEl = document.getElementById('sent-target-trans');
+      transEl.textContent = trans ? `🌐 ${trans}` : '';
+      transEl.setAttribute('dir', isRTL() ? 'rtl' : 'ltr');
+
+      document.getElementById('sent-model-text').textContent = target.s;
+      document.getElementById('sent-model-box').classList.add('hidden');
+      document.getElementById('student-sentence-input').value = '';
+      document.getElementById('sent-feedback-card').classList.add('hidden');
+    }
+
+    function speakCurrentSentenceTarget() {
+      const target = assessState.sentenceTargets[assessState.sentIdx];
+      if (target) speakText(target.w);
+    }
+
+    function speakCurrentModelSentence() {
+      const target = assessState.sentenceTargets[assessState.sentIdx];
+      if (target) speakText(target.s);
+    }
+
+    function toggleModelSentence() {
+      document.getElementById('sent-model-box').classList.toggle('hidden');
+    }
+
+    function dictateStudentSentence() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const micLabel = document.getElementById('sent-mic-label');
+      const inputBox = document.getElementById('student-sentence-input');
+
+      if (!SpeechRec) {
+        showToast('Speech-to-text works best in Chrome or Edge. You can type your sentence in the box!');
+        return;
+      }
+
+      const recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      micLabel.textContent = 'Listening...';
+      recognition.onresult = (event) => {
+        micLabel.textContent = 'Speak Sentence';
+        let spoken = event.results[0][0].transcript.trim();
+        if (spoken.length > 0) {
+          spoken = spoken.charAt(0).toUpperCase() + spoken.slice(1);
+          if (!/[.?!]$/.test(spoken)) spoken += '.';
+        }
+        inputBox.value = spoken;
+        showToast('Transcribed! Review your sentence and tap Check My Sentence.');
+      };
+
+      recognition.onerror = () => {
+        micLabel.textContent = 'Speak Sentence';
+        showToast('Could not hear microphone audio. Please check permissions or type your sentence.');
+      };
+
+      recognition.onend = () => {
+        micLabel.textContent = 'Speak Sentence';
+      };
+
+      recognition.start();
+    }
+
+    function fixCapitalAndPeriod() {
+      const inputBox = document.getElementById('student-sentence-input');
+      let txt = inputBox.value.trim();
+      if (!txt) {
+        showToast('Type or speak a sentence first!');
+        return;
+      }
+      txt = txt.charAt(0).toUpperCase() + txt.slice(1);
+      if (!/[.?!]$/.test(txt)) {
+        txt += '.';
+      }
+      inputBox.value = txt;
+    }
+
+    function evaluateStudentSentence() {
+      const target = assessState.sentenceTargets[assessState.sentIdx];
+      const raw = document.getElementById('student-sentence-input').value.trim();
+      const fbCard = document.getElementById('sent-feedback-card');
+
+      if (!raw) {
+        showToast('Please write or speak a sentence first.');
+        return;
+      }
+
+      // Deterministic 4-Point Rule Engine
+      const wordCount = raw.split(/\s+/).filter(Boolean).length;
+      const targetLower = target.w.toLowerCase();
+      // Match target word or simple plural/inflected forms (e.g., apples, runs, walking)
+      const escaped = targetLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const wordRegex = new RegExp(`\\b${escaped}(s|es|ed|ing)?\\b`, 'i');
+      const hasTargetWord = wordRegex.test(raw);
+      const isCompleteLength = wordCount >= 3;
+      const startsCapital = /^[A-Z]/.test(raw);
+      const endsPunctuation = /[.?!]$/.test(raw);
+
+      const allPassed = hasTargetWord && isCompleteLength && startsCapital && endsPunctuation;
+
+      // Read the student's sentence aloud so they can hear it
+      speakText(raw);
+
+      if (allPassed && !assessState.sentPassedCurrent) {
+        assessState.sentPassedCurrent = true;
+        assessState.sentCompletedCount += 1;
+        awardStarAndMastery(target.catId, target.w);
+
+        // Save sentence to student log (replace if same word already logged this session)
+        state.studentSentences = state.studentSentences.filter(item => !(item.word === target.w && item.level === state.level));
+        state.studentSentences.push({
+          word: target.w,
+          sentence: raw,
+          level: state.level,
+          date: new Date().toLocaleDateString()
+        });
+        saveState();
+      }
+
+      const isLastSent = assessState.sentIdx >= assessState.sentenceTargets.length - 1;
+
+      fbCard.className = `rounded-3xl border p-5 space-y-3 ${
+        allPassed ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-amber-50 border-amber-300 text-amber-950'
+      }`;
+
+      fbCard.innerHTML = `
+        <div class="flex items-center justify-between">
+          <h5 class="text-sm font-black">${allPassed ? '🌟 Wonderful Sentence! (+1 ⭐ Saved to Report)' : '🛠️ Almost There! Check the Tips Below:'}</h5>
+          <button onclick="speakText('${escapeQuotes(raw)}')" class="rounded-xl bg-white border border-slate-300 px-3 py-1 text-xs font-extrabold text-slate-800">🔊 Hear Yours</button>
+        </div>
+        <ul class="text-xs space-y-1.5 font-semibold">
+          <li>${hasTargetWord ? '✅' : '❌'} <strong>Target Word:</strong> ${hasTargetWord ? `Included "${target.w}".` : `Missing the word "${target.w}".`}</li>
+          <li>${isCompleteLength ? '✅' : '❌'} <strong>Complete Thought:</strong> ${isCompleteLength ? `Good length (${wordCount} words).` : `Add more words to make a full sentence (at least 3 words).`}</li>
+          <li>${startsCapital ? '✅' : '⚠️'} <strong>Capital Letter:</strong> ${startsCapital ? 'Starts with a capital letter.' : 'Start the first word with a capital letter (or tap ✨ Fix Capital & Period).'}</li>
+          <li>${endsPunctuation ? '✅' : '⚠️'} <strong>End Punctuation:</strong> ${endsPunctuation ? 'Ends with punctuation (. ? !).' : 'Add a period (.), question mark (?), or exclamation mark (!) at the end.'}</li>
+        </ul>
+        <div class="rounded-2xl bg-white/90 border border-slate-200 p-3 text-xs text-slate-700 flex items-center justify-between gap-2">
+          <span><strong>Dictionary Model:</strong> “${target.s}”</span>
+          <button onclick="speakCurrentModelSentence()" class="rounded-xl bg-sky-100 text-sky-900 px-2.5 py-1 font-extrabold shrink-0">🔊 Compare</button>
+        </div>
+        <div class="pt-1 flex justify-end">
+          <button onclick="advanceSentenceChallenge()" class="rounded-2xl bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 text-xs font-extrabold">
+            ${isLastSent ? 'Finish & See Summary →' : 'Next Sentence Word →'}
+          </button>
+        </div>
+      `;
+      fbCard.classList.remove('hidden');
+    }
+
+    function advanceSentenceChallenge() {
+      if (assessState.sentIdx < assessState.sentenceTargets.length - 1) {
+        assessState.sentIdx += 1;
+        renderSentenceChallenge();
+      } else {
+        document.getElementById('assess-part-b').classList.add('hidden');
+        document.getElementById('assess-summary').classList.remove('hidden');
+        document.getElementById('assess-stage-label').textContent = 'Assessment Complete!';
+        document.getElementById('assess-progress-bar').style.width = '100%';
+
+        const totalQ = assessState.questions.length;
+        const pct = Math.round((assessState.correctCount / totalQ) * 100);
+        document.getElementById('summary-quiz-score').textContent = `${assessState.correctCount} / ${totalQ} (${pct}%)`;
+        document.getElementById('summary-sent-count').textContent = `${assessState.sentCompletedCount} / ${assessState.sentenceTargets.length} ⭐`;
+      }
+    }
+
+    // =========================================================================
+    // 9. PRINTABLE REPORT & TWO-STEP STUDENT LOG RESET
+    // =========================================================================
+    function openReportModal() {
+      const modal = document.getElementById('report-modal');
+      modal.classList.remove('hidden');
+      cancelClearConfirm();
+
+      const cats = getCategories();
+      let totalMastered = 0;
+      const breakdownHTML = cats.map(cat => {
+        const masteredWords = cat.words.filter(item => isWordMastered(cat.id, item.w)).map(item => item.w);
+        totalMastered += masteredWords.length;
+        const qRecord = state.quizScores[`${state.level}:${cat.id}`];
+        const quizBadge = qRecord
+          ? `<span class="text-[11px] font-extrabold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">Quiz: ${qRecord.correct}/${qRecord.total} (${qRecord.pct}%)</span>`
+          : '';
+        return `
+          <div class="rounded-2xl border border-slate-200 p-3.5 bg-slate-50/60">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span class="text-sm font-extrabold text-slate-900">${cat.icon} ${cat.name}</span>
+              <div class="flex items-center gap-2">
+                ${quizBadge}
+                <span class="text-xs font-extrabold text-emerald-700">${masteredWords.length} / ${cat.words.length}</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600">${masteredWords.length ? masteredWords.join(', ') : 'No words mastered yet'}</p>
+          </div>
+        `;
+      }).join('');
+
+      const mixedRecord = state.quizScores[`${state.level}:mixed`];
+      const mixedHTML = mixedRecord ? `
+        <div class="rounded-2xl border border-indigo-200 p-3.5 bg-indigo-50/60">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-extrabold text-indigo-950">🎲 Mixed Review Quiz</span>
+            <span class="text-xs font-extrabold text-indigo-800">${mixedRecord.correct} / ${mixedRecord.total} (${mixedRecord.pct}%)</span>
+          </div>
+        </div>
+      ` : '';
+
+      document.getElementById('report-stars').textContent = `${state.stars} ⭐`;
+      document.getElementById('report-mastered-count').textContent = `${totalMastered} Words`;
+      document.getElementById('report-breakdown').innerHTML = mixedHTML + breakdownHTML;
+
+      // Render Student-Created Sentences in Modal
+      const levelSentences = state.studentSentences.filter(s => s.level === state.level);
+      const sentContainer = document.getElementById('report-sentences-list');
+      if (levelSentences.length === 0) {
+        sentContainer.innerHTML = `<p class="text-xs text-slate-500 italic bg-slate-50 rounded-xl p-3">No sentences submitted yet. Complete Mode 4 (Quiz &amp; Sentences) to record sentences here!</p>`;
+      } else {
+        sentContainer.innerHTML = levelSentences.map(item => `
+          <div class="rounded-xl border border-slate-200 bg-white p-3 text-xs">
+            <span class="inline-block font-extrabold uppercase text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded mr-2">${item.word}</span>
+            <span class="font-semibold text-slate-800">“${item.sentence}”</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function closeReportModal() {
+      document.getElementById('report-modal').classList.add('hidden');
+    }
+
+    function saveStudentName(val) {
+      state.studentName = val;
+      saveState();
+    }
+
+    function showClearConfirm() {
+      document.getElementById('clear-log-btn-1').classList.add('hidden');
+      document.getElementById('clear-log-confirm').classList.remove('hidden');
+    }
+
+    function cancelClearConfirm() {
+      document.getElementById('clear-log-confirm').classList.add('hidden');
+      document.getElementById('clear-log-btn-1').classList.remove('hidden');
+    }
+
+    function confirmClearLog() {
+      state.stars = 0;
+      state.mastered = {};
+      state.quizScores = {};
+      state.studentSentences = [];
+      state.studentName = '';
+      document.getElementById('student-name-input').value = '';
+      saveState();
+      cancelClearConfirm();
+      openReportModal();
+      renderAll();
+      showToast('Student session log cleared.');
+    }
+
+    function printReport() {
+      const name = (state.studentName || '').trim() || 'Student';
+      const cats = getCategories();
+      let totalMastered = 0;
+
+      const printBreakdownHTML = cats.map(cat => {
+        const masteredWords = cat.words.filter(item => isWordMastered(cat.id, item.w)).map(item => item.w);
+        totalMastered += masteredWords.length;
+        const qRecord = state.quizScores[`${state.level}:${cat.id}`];
+        const quizText = qRecord ? ` • Quiz: ${qRecord.correct}/${qRecord.total} (${qRecord.pct}%)` : '';
+        return `
+          <div class="print-card p-3 rounded-xl">
+            <div class="flex justify-between font-bold text-sm mb-1">
+              <span>${cat.icon} ${cat.name}</span>
+              <span>${masteredWords.length} / ${cat.words.length} Mastered${quizText}</span>
+            </div>
+            <p class="text-xs text-slate-700">${masteredWords.length ? masteredWords.join(', ') : '—'}</p>
+          </div>
+        `;
+      }).join('');
+
+      const mixedRecord = state.quizScores[`${state.level}:mixed`];
+      const mixedPrintHTML = mixedRecord ? `
+        <div class="print-card p-3 rounded-xl bg-slate-50">
+          <div class="flex justify-between font-bold text-sm">
+            <span>🎲 Mixed Review Quiz</span>
+            <span>Score: ${mixedRecord.correct} / ${mixedRecord.total} (${mixedRecord.pct}%)</span>
+          </div>
+        </div>
+      ` : '';
+
+      const levelSentences = state.studentSentences.filter(s => s.level === state.level);
+      const printSentencesHTML = levelSentences.length
+        ? levelSentences.map(item => `
+            <div class="print-card p-2.5 rounded-xl text-xs">
+              <strong class="uppercase">[${item.word}]</strong> ${item.sentence}
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-500">No sentences recorded in this session.</p>`;
+
+      document.getElementById('print-date').textContent = new Date().toLocaleDateString();
+      document.getElementById('print-student-name').textContent = name;
+      document.getElementById('print-level').textContent = state.level === 'kids' ? 'Kids (Grades K–4)' : 'Older (Grades 5–Adult)';
+      document.getElementById('print-score').textContent = `${state.stars} Stars • ${totalMastered} Words`;
+      document.getElementById('print-breakdown').innerHTML = mixedPrintHTML + printBreakdownHTML;
+      document.getElementById('print-sentences').innerHTML = printSentencesHTML;
+
+      closeReportModal();
+      setTimeout(() => window.print(), 150);
+    }
+
+    // =========================================================================
+    // 10. TEACHER CUSTOMIZER & CLASS LINK GENERATOR
+    // =========================================================================
+    function toggleTeacherDrawer() {
+      document.getElementById('teacher-drawer').classList.toggle('hidden');
+    }
+
+    function generateClassLink() {
+      const title = document.getElementById('teacher-set-title').value.trim() || 'Custom Survival Vocabulary';
+      const level = document.getElementById('teacher-set-level').value;
+      const rawLines = document.getElementById('teacher-words-input').value.trim().split('\n').filter(Boolean);
+
+      if (rawLines.length === 0) {
+        showToast('Please enter at least one word line first.');
+        return;
+      }
+
+      const words = rawLines.slice(0, 8).map(line => {
+        const parts = line.split('|').map(p => p.trim());
+        if (parts.length >= 3) {
+          return { e: parts[0], w: parts[1], s: parts[2] };
+        } else if (parts.length === 2) {
+          return { e: parts[0], w: parts[1], s: `Practice using the word ${parts[1]}.` };
+        } else {
+          return { e: '📘', w: parts[0], s: `Practice using the word ${parts[0]}.` };
+        }
+      });
+
+      const payload = JSON.stringify({ title, level, words });
+      const encoded = btoa(unescape(encodeURIComponent(payload)));
+      const baseUrl = window.location.origin + window.location.pathname;
+      const fullUrl = `${baseUrl}?level=${level}&lang=${state.lang}&c=${encoded}`;
+
+      const outInput = document.getElementById('generated-link-output');
+      outInput.value = fullUrl;
+      outInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Class link copied to clipboard!');
+      } catch (e) {
+        showToast('Class link generated! Copy it from the box.');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
